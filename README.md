@@ -11,7 +11,7 @@
 | 2 | [docs/01_UseCase/](docs/01_UseCase/) | [UseCase_v.2.png](https://github.com/jackie020105-beep/WebJava_Project/blob/main/docs/01_UseCase/UseCase_v.2.png) | 사용자별 기능과 시스템의 관계 | [#2](https://github.com/jackie020105-beep/WebJava_Project/issues/2) |
 | 3 | [docs/02_StoryBoard/](docs/02_StoryBoard/) | [화면 설계서.md](docs/02_StoryBoard/화면설계서.md), [화면디자인v.3.png](docs/02_StoryBoard/화면디자인v.3)  | 화면 구성 및 이동 흐름 설계 | [#3](https://github.com/jackie020105-beep/WebJava_Project/issues/3) |
 | 4 | [docs/03_ERD/](docs/03_ERD) | [ERD_v.1](docs/03_ERD/ERD_v.1), [테이블정의서.md](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/blob/main/docs/03_ERD/%ED%85%8C%EC%9D%B4%EB%B8%94%EC%A0%95%EC%9D%98%EC%84%9C.md) | 데이터와 테이블 관계 설계 | [#5](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/5) |
-| 5 | 작성 예정 | 클래스 다이어그램 | 클래스의 역할과 관계 설계 | - |
+| 5 | 작성 예정 | 클래스 다이어그램 | 클래스의 역할과 관계 설계 | [#6](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/6) |
 | 6 | 작성 예정 | 시퀀스 다이어그램 | 기능별 요청과 처리 흐름 설계 | - |
 | 7 | 작성 예정 | 소스 코드 | 설계를 바탕으로 기능 구현 | - |
 | 8 | 작성 예정 | 테스트 결과서 | 기능 및 예외 동작 검증 | - |
