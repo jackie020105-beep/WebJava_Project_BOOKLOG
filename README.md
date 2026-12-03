@@ -38,6 +38,17 @@
 예를 들어 `member/vo/`는 회원 데이터, `member/dao/`는 Oracle 조회·저장,
 `member/service/`는 회원가입과 로그인 처리를 담당합니다.
 
+## 프로젝트 진행 순서
+
+1. 요구사항 및 기능명세서 작성
+2. 유스케이스 다이어그램 작성
+3. 화면 설계
+4. ERD 및 테이블 설계
+5. 클래스 다이어그램 작성
+6. 시퀀스 다이어그램 작성
+7. 기능 구현
+8. 테스트 및 오류 수정
+
 ## 자료와 작성 위치
 
 | 순서 | 위치 | 파일명 | 용도 | 이슈번호 |
@@ -49,16 +60,18 @@
 | 4 | [docs/03_ERD/](docs/03_ERD/) | [개념 ERD v1.1](docs/03_ERD/ERD_v.2/%EA%B0%9C%EB%85%90ERD%20v1.1.drawio.png), [논리·물리 ERD v1.1](docs/03_ERD/ERD_v.2/%EB%85%BC%EB%A6%ACERD%20v1.1.drawio.png), [테이블정의서.md](docs/03_ERD/%ED%85%8C%EC%9D%B4%EB%B8%94%EC%A0%95%EC%9D%98%EC%84%9C.md) | 데이터와 테이블 관계 설계 | [#5](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/5) |
 | 5 | [docs/04_ClassDiagram/](docs/04_ClassDiagram/) | [클래스다이어그램v2.drawio.png](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/blob/main/docs/04_ClassDiagram/%ED%81%B4%EB%9E%98%EC%8A%A4%EB%8B%A4%EC%9D%B4%EC%96%B4%EA%B7%B8%EB%9E%A8v2.drawio.png) | 클래스의 역할과 관계 설계 | [#6](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/6) |
 | 6 | [docs/05_SequentialDiagram/](docs/05_SequentialDiagram/) | [SequentialDiagramv2.drawio.png](docs/05_SequentialDiagram/SequentialDiagramv2.drawio.png) | 기능별 요청과 처리 흐름 설계 | [#7](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/7) |
-| 7 | 작성 예정 | 소스 코드 | 설계를 바탕으로 기능 구현 | - |
+| 7 | `src/` (예정) | BOOKLOG 소스 코드 | 설계를 바탕으로 기능 구현 | [기능 구현 이슈](#기능-구현-이슈) |
 | 8 | 작성 예정 | 테스트 결과서 | 기능 및 예외 동작 검증 | - |
 
-## 프로젝트 진행 순서
+## 기능 구현 이슈
 
-1. 요구사항 및 기능명세서 작성
-2. 유스케이스 다이어그램 작성
-3. 화면 설계
-4. ERD 및 테이블 설계
-5. 클래스 다이어그램 작성
-6. 시퀀스 다이어그램 작성
-7. 기능 구현
-8. 테스트 및 오류 수정
+| 순서 | 이슈 제목 | 작업 범위 | 이슈 |
+| --- | --- | --- | --- |
+| 7-1 | [구현] BOOKLOG 웹 프로젝트 초기 설정 및 로그인 화면 연결 | Eclipse·Tomcat 설정, 공통 요청 처리 구조, `/login.do` 연결 | [#8](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/8) |
+| 7-2 | [구현] 회원가입·로그인 및 회원정보 관리 | Oracle 회원 저장·인증, 세션과 로그아웃, 내 정보 조회·수정·탈퇴 | 예정 |
+| 7-3 | [구현] 내 서재 및 회독 관리 | 서재 목록·상세, 도서 담기·삭제, 회독별 독서 상태와 날짜 관리 | 예정 |
+| 7-4 | [구현] 도서 검색 및 등록 요청 | YES24 검색, 공개 도서 상세, 없는 책 등록 요청 및 진행 상태 조회 | 예정 |
+| 7-5 | [구현] 독후감·리뷰·별점 관리 | 날짜별·최종 독후감, 공개 리뷰와 별점 작성·수정 | 예정 |
+| 7-6 | [구현] 글귀 및 사용자 반응 | 글귀 작성·저장, 좋아요, 글귀 순위 조회 | 예정 |
+| 7-7 | [구현] 관리자 회원·도서 관리 | 회원 조회·관리, 도서 등록 요청 검토, 공통 도서 수정 | 예정 |
+| 7-8 | [구현] 신고 처리 및 추천 글귀 관리 | 신고 접수·처리, 경고·제재 이력, 추천 글귀 선정 | 예정 |
