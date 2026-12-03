@@ -9,7 +9,9 @@
 ```text
 .
 ├── docs/                              # 요구사항·기능명세, 화면 설계, ERD, 클래스·시퀀스 다이어그램
-├── guides/                            # 커밋 메시지 정책
+├── guides/
+│   ├── commit-policy.md               # 커밋 메시지 정책
+│   └── implementation-guide.md        # 기능 구현 공통 규칙
 ├── src/main/java/kr/ac/kopo/booklog/
 │   ├── framework/                     # DispatcherServlet, HandlerMapping
 │   ├── controller/                    # *.do 요청 처리, Service 호출, 화면 이동
@@ -54,6 +56,7 @@
 | 순서 | 위치 | 파일명 | 용도 | 이슈번호 |
 | --- | --- | --- | --- | --- |
 | - | [guides/](guides/) | [commit-policy.md](guides/commit-policy.md) | 커밋 메시지 정책 | - |
+| - | [guides/](guides/) | [implementation-guide.md](guides/implementation-guide.md) | 기능 구현 공통 규칙 | - |
 | 1 | [docs/00_SRS/](docs/00_SRS/) | [요구사항&기능명세서_v.5.3.xlsx](docs/00_SRS/%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%26%EA%B8%B0%EB%8A%A5%EB%AA%85%EC%84%B8%EC%84%9C_v.5.3.xlsx) | 요구사항 및 기능명세 | [#1](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/1) |
 | 2 | [docs/01_UseCase/](docs/01_UseCase/) | [UseCase_v.2.png](docs/01_UseCase/UseCase_v.2.png) | 사용자별 기능과 시스템의 관계 | [#2](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/2) |
 | 3 | [docs/02_StoryBoard/](docs/02_StoryBoard/) | [화면설계서.md (v4)](docs/02_StoryBoard/%ED%99%94%EB%A9%B4%EC%84%A4%EA%B3%84%EC%84%9C.md), [화면디자인v.3.png](docs/02_StoryBoard/%ED%99%94%EB%A9%B4%EB%94%94%EC%9E%90%EC%9D%B8v.3/%ED%99%94%EB%A9%B4%EB%94%94%EC%9E%90%EC%9D%B8v.3.png) | 화면 구성 및 이동 흐름 설계 | [#3](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/3) |
