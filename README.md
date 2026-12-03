@@ -12,7 +12,7 @@
 ├── guides/
 │   ├── commit-policy.md               # 커밋 메시지 정책
 │   └── implementation-guide.md        # 기능 구현 공통 규칙
-├── src/main/java/kr/ac/kopo/booklog/
+├── src/main/java/booklog/
 │   ├── framework/                     # DispatcherServlet, HandlerMapping
 │   ├── controller/                    # *.do 요청 처리, Service 호출, 화면 이동
 │   ├── member/                        # 회원가입, 로그인, 회원정보 관리
