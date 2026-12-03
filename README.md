@@ -2,6 +2,42 @@
 
 책을 등록하고 독서 상태, 별점, 독후감 등 독서 기록을 관리하는 웹서비스입니다.
 
+## 프로젝트 구조
+
+> 구현을 시작하기 전의 예정 구조입니다. 구현이 진행되면 실제 구조에 맞게 갱신합니다.
+
+```text
+.
+├── docs/                              # 요구사항·기능명세, 화면 설계, ERD, 클래스·시퀀스 다이어그램
+├── guides/                            # 커밋 메시지 정책
+├── src/main/java/kr/ac/kopo/booklog/
+│   ├── framework/                     # DispatcherServlet, HandlerMapping
+│   ├── controller/                    # *.do 요청 처리, Service 호출, 화면 이동
+│   ├── member/                        # 회원가입, 로그인, 회원정보 관리
+│   ├── book/                          # 공통 도서, YES24 도서 검색, 도서 등록 요청
+│   ├── shelf/                         # 내 서재에 담은 도서 관리
+│   ├── reading/                       # 회독별 독서 상태와 날짜 관리
+│   ├── post/                          # 독후감, 리뷰, 글귀 등 게시물 관리
+│   ├── admin/                         # 도서 등록 요청 검토, 신고 처리 등 관리자 기능
+│   └── util/                          # Oracle 연결 등 공통 유틸리티
+├── src/main/webapp/
+│   ├── WEB-INF/                       # web.xml, 라이브러리
+│   ├── member/                        # 로그인, 회원가입, 내 정보 JSP
+│   ├── book/                          # 도서 찾기, 공개 도서 상세, 등록 요청 JSP
+│   ├── shelf/                         # 내 서재 목록·상세 JSP
+│   ├── reading/                       # 회독 상태·날짜 수정 JSP
+│   ├── post/                          # 독후감, 리뷰, 글귀 JSP
+│   ├── admin/                         # 관리자 JSP
+│   ├── css/                           # 화면 스타일
+│   ├── js/                            # 화면 동작과 입력 검증
+│   └── index.jsp                      # 웹서비스 진입 페이지
+└── README.md
+```
+
+각 기능 패키지는 필요한 범위에서 `vo/`, `dao/`, `service/`로 나눕니다.
+예를 들어 `member/vo/`는 회원 데이터, `member/dao/`는 Oracle 조회·저장,
+`member/service/`는 회원가입과 로그인 처리를 담당합니다.
+
 ## 자료와 작성 위치
 
 | 순서 | 위치 | 파일명 | 용도 | 이슈번호 |
