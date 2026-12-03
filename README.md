@@ -88,13 +88,13 @@
 
 ## 기능 구현 이슈
 
-| 순서 | 이슈 제목 | 작업 범위 | 관련 소스 | 상태 | 이슈 |
-| --- | --- | --- | --- | --- | --- |
-| 7-1 | [구현] BOOKLOG 웹 프로젝트 초기 설정 및 로그인 화면 연결 | Eclipse·Tomcat 설정, 공통 요청 처리 구조, `/login.do` 연결 | [Controller.java](src/main/java/booklog/controller/Controller.java) · [LoginController.java](src/main/java/booklog/controller/LoginController.java) · [DispatcherServlet.java](src/main/java/booklog/framework/DispatcherServlet.java) · [HandlerMapping.java](src/main/java/booklog/framework/HandlerMapping.java) · [index.jsp](src/main/webapp/index.jsp) · [loginForm.jsp](src/main/webapp/member/loginForm.jsp) | 완료 | [#8](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/8) |
-| 7-2 | [구현] BOOKLOG 회원가입·로그인 및 회원정보 관리 | Oracle 회원 저장·인증, 로그인 유지·로그아웃, 내 정보 조회·수정·탈퇴, 회원 화면 구현 | - | 진행 중 | [#9](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/9) |
-| 7-3 | [구현] 내 서재 및 회독 관리 | 서재 목록·상세, 도서 담기·삭제, 회독별 독서 상태와 날짜 관리 | - | 예정 | - |
-| 7-4 | [구현] 도서 검색 및 등록 요청 | YES24 검색, 공개 도서 상세, 없는 책 등록 요청 및 진행 상태 조회 | - | 예정 | - |
-| 7-5 | [구현] 독후감·리뷰·별점 관리 | 날짜별·최종 독후감, 공개 리뷰와 별점 작성·수정 | - | 예정 | - |
-| 7-6 | [구현] 글귀 및 사용자 반응 | 글귀 작성·저장, 좋아요, 글귀 순위 조회 | - | 예정 | - |
-| 7-7 | [구현] 관리자 회원·도서 관리 | 회원 조회·관리, 도서 등록 요청 검토, 공통 도서 수정 | - | 예정 | - |
-| 7-8 | [구현] 신고 처리 및 추천 글귀 관리 | 신고 접수·처리, 경고·제재 이력, 추천 글귀 선정 | - | 예정 | - |
+| 순서 | 이슈 제목 | 작업 범위 | 관련 소스 | 작업 브랜치 | 상태 | 이슈 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7-1 | [구현] BOOKLOG 웹 프로젝트 초기 설정 및 로그인 화면 연결 | Eclipse·Tomcat 설정, 공통 요청 처리 구조, `/login.do` 연결 | [Controller.java](src/main/java/booklog/controller/Controller.java) · [LoginController.java](src/main/java/booklog/controller/LoginController.java) · [DispatcherServlet.java](src/main/java/booklog/framework/DispatcherServlet.java) · [HandlerMapping.java](src/main/java/booklog/framework/HandlerMapping.java) · [index.jsp](src/main/webapp/index.jsp) · [loginForm.jsp](src/main/webapp/member/loginForm.jsp) | `main` | 완료 | [#8](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/8) |
+| 7-2 | [구현] BOOKLOG 회원가입·로그인 및 회원정보 관리 | Oracle 회원 저장·인증, 로그인 유지·로그아웃, 내 정보 조회·수정·탈퇴, 회원 화면 구현 | - | `feature/member-management` | 진행 중 | [#9](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/9) |
+| 7-3 | [구현] 내 서재 및 회독 관리 | 서재 목록·상세, 도서 담기·삭제, 회독별 독서 상태와 날짜 관리 | - | `feature/bookshelf-reading` | 예정 | - |
+| 7-4 | [구현] 도서 검색 및 등록 요청 | YES24 검색, 공개 도서 상세, 없는 책 등록 요청 및 진행 상태 조회 | - | `feature/book-search-request` | 예정 | - |
+| 7-5 | [구현] 독후감·리뷰·별점 관리 | 날짜별·최종 독후감, 공개 리뷰와 별점 작성·수정 | - | `feature/reviews-ratings` | 예정 | - |
+| 7-6 | [구현] 글귀 및 사용자 반응 | 글귀 작성·저장, 좋아요, 글귀 순위 조회 | - | `feature/quotes-reactions` | 예정 | - |
+| 7-7 | [구현] 관리자 회원·도서 관리 | 회원 조회·관리, 도서 등록 요청 검토, 공통 도서 수정 | - | `feature/admin-members-books` | 예정 | - |
+| 7-8 | [구현] 신고 처리 및 추천 글귀 관리 | 신고 접수·처리, 경고·제재 이력, 추천 글귀 선정 | - | `feature/reports-featured-quotes` | 예정 | - |
