@@ -4,49 +4,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>회원탈퇴 | BOOKLOG</title>
-    <style>
-        main { max-width: 480px; margin: 64px auto; padding: 0 16px; }
-        .field { display: grid; gap: 6px; margin: 24px 0; }
-        .field input, button { box-sizing: border-box; padding: 10px; font: inherit; }
-        .actions { display: flex; align-items: center; gap: 16px; }
-        .error { color: #9c2626; }
-        .error:empty { display: none; }
-        fieldset { border: 0; margin: 0; padding: 0; }
-    </style>
+    <title>본인 회원탈퇴 확인 | BOOKLOG</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/member.css">
 </head>
 <body>
-    <main>
-        <form method="post" action="${pageContext.request.contextPath}/logout.do"
-              ${requestScope.suspendedWithdrawal ? "" : "hidden"}>
-            <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
-            <button type="submit">로그아웃</button>
-        </form>
-        <h1>회원탈퇴</h1>
-        <p>탈퇴하면 계정과 로그인 유지 정보가 삭제되며 계정을 복구할 수 없어요.</p>
-        <p class="error" role="alert">${requestScope.withdrawalError}</p>
-
-        <p role="status" ${requestScope.suspendedWithdrawal ? "" : "hidden"}>
-            본인 확인이 완료되었습니다.
-        </p>
-        <form method="post"
+<header class="site-header">
+    <div class="site-bar">
+        <span class="brand" ${requestScope.suspendedWithdrawal ? '' : 'hidden'}>BOOKLOG</span>
+        <a class="brand" href="${pageContext.request.contextPath}/myLibrary.do" ${requestScope.suspendedWithdrawal ? 'hidden' : ''}>BOOKLOG</a>
+        <nav class="site-nav" aria-label="주 메뉴">
+            <a href="${pageContext.request.contextPath}/myLibrary.do" ${requestScope.suspendedWithdrawal ? 'hidden' : ''}>내 서재</a>
+            <a href="${pageContext.request.contextPath}/myProfile.do" ${requestScope.suspendedWithdrawal ? 'hidden' : ''}>내 정보</a>
+            <form method="post" action="${pageContext.request.contextPath}/logout.do">
+                <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
+                <button class="nav-button" type="submit">로그아웃</button>
+            </form>
+        </nav>
+    </div>
+</header>
+<main class="confirmation-page">
+    <article class="confirmation-panel" aria-labelledby="withdrawal-title">
+        <h1 id="withdrawal-title">본인 회원탈퇴 확인</h1>
+        <div class="notice">
+            <strong>계정 개인정보와 인증 정보가 삭제되며 복구할 수 없어요.</strong>
+            <p>삭제·보존 정책상 서재·본인 글·반응·등록 요청 자료는 삭제 대상이에요. 공통 도서·사용 중인 공통 표지·다른 회원 자료는 유지돼요. 신고·제재 최소 이력은 탈퇴 후 최대 90일 이내 정리돼요.</p>
+        </div>
+        <form id="withdrawal-form" method="post"
               action="${pageContext.request.contextPath}${requestScope.suspendedWithdrawal ? '/suspendedWithdrawalProcess.do' : '/withdrawalProcess.do'}">
             <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
-            <fieldset ${requestScope.suspendedWithdrawal ? "hidden disabled" : ""}>
+            <h2>본인 확인</h2>
+            <p class="error" role="alert">${requestScope.withdrawalError}</p>
+            <div class="notice" role="status" ${requestScope.suspendedWithdrawal ? '' : 'hidden'}>본인 확인을 완료했어요.</div>
+            <fieldset ${requestScope.suspendedWithdrawal ? 'hidden disabled' : ''}>
                 <div class="field">
-                    <label for="current-password">현재 비밀번호</label>
-                    <input id="current-password" name="currentPassword" type="password"
-                           autocomplete="current-password" required>
+                    <label for="current-password">현재 비밀번호 *</label>
+                    <input class="control" id="current-password" name="currentPassword" type="password"
+                           autocomplete="current-password" placeholder="입력해 주세요" required>
                 </div>
             </fieldset>
+            <h2 class="section-gap">최종 확인</h2>
             <div class="actions">
-                <button type="submit">탈퇴하기</button>
-                <a href="${pageContext.request.contextPath}/myProfile.do"
-                   ${requestScope.suspendedWithdrawal ? "hidden" : ""}>취소</a>
-                <button type="submit" formaction="${pageContext.request.contextPath}/suspendedWithdrawalCancel.do"
-                        formnovalidate ${requestScope.suspendedWithdrawal ? "" : "hidden"}>취소</button>
+                <a class="button button-secondary" href="${pageContext.request.contextPath}/myProfile.do"
+                   ${requestScope.suspendedWithdrawal ? 'hidden' : ''}>취소</a>
+                <button class="button button-secondary" type="submit" form="suspended-withdrawal-cancel"
+                        ${requestScope.suspendedWithdrawal ? '' : 'hidden'}>취소</button>
+                <button class="button button-danger" id="withdrawal-submit" type="submit"
+                        ${requestScope.suspendedWithdrawal ? '' : 'disabled'}>탈퇴</button>
             </div>
         </form>
-    </main>
+        <form id="suspended-withdrawal-cancel" method="post" action="${pageContext.request.contextPath}/suspendedWithdrawalCancel.do">
+            <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
+        </form>
+    </article>
+</main>
+<footer class="site-footer"><p>BOOKLOG · 책과 생각이 쌓이는 곳</p></footer>
+<script>
+    const form = document.querySelector("#withdrawal-form");
+    const withdrawButton = document.querySelector("#withdrawal-submit");
+    const currentPassword = document.querySelector("#current-password");
+    currentPassword.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            if (!withdrawButton.disabled) {
+                withdrawButton.focus();
+            }
+        }
+    });
+
+    function updateWithdrawalButton() {
+        withdrawButton.disabled = !form.matches(":valid");
+    }
+    form.addEventListener("input", updateWithdrawalButton);
+    form.addEventListener("change", updateWithdrawalButton);
+    window.addEventListener("pageshow", updateWithdrawalButton);
+    updateWithdrawalButton();
+</script>
 </body>
 </html>

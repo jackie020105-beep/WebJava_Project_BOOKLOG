@@ -58,9 +58,12 @@ public class LoginController implements Controller {
 
         boolean remember = "true".equals(request.getParameter("rememberMe"));
         request.setAttribute("rememberSelected", remember);
+        String loginId = request.getParameter("id");
+        if (loginId != null && loginId.matches("[A-Za-z0-9_]{4,20}")) {
+            request.setAttribute("attemptedLoginId", loginId);
+        }
         try {
-            Optional<MemberSession> found = memberService.authenticate(
-                    request.getParameter("id"), request.getParameter("password"));
+            Optional<MemberSession> found = memberService.authenticate(loginId, request.getParameter("password"));
             if (found.isEmpty()) {
                 request.setAttribute("loginError", "아이디 또는 비밀번호를 확인해 주세요.");
                 return showLoginForm(request);

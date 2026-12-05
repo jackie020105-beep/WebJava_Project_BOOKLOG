@@ -76,7 +76,7 @@ public class MemberProfileController implements Controller {
                         request.getParameter("newPassword"), request.getParameter("newPasswordConfirm"));
             } catch (IllegalArgumentException e) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                request.setAttribute("profileError", e.getMessage());
+                exposeValidationError(request, e.getMessage());
                 exposeProfile(request, submitted, true);
                 return EDIT_FORM;
             }
@@ -93,6 +93,23 @@ public class MemberProfileController implements Controller {
         } catch (SQLException e) {
             return serviceUnavailable(request, response, e);
         }
+    }
+
+    private static void exposeValidationError(HttpServletRequest request, String message) {
+        switch (message) {
+            case "현재 비밀번호를 확인해 주세요." -> request.setAttribute("profileErrorField", "currentPassword");
+            case "현재 비밀번호가 올바르지 않습니다." -> {
+                request.setAttribute("profileErrorField", "currentPassword");
+                message = "현재 비밀번호가 일치하지 않습니다.";
+            }
+            case "닉네임은 2~20자로 입력해 주세요." -> request.setAttribute("profileErrorField", "nickname");
+            case "이미 사용 중인 닉네임입니다." -> {
+                request.setAttribute("profileErrorField", "nickname");
+                message = "사용할 수 없는 닉네임입니다.";
+            }
+            default -> { }
+        }
+        request.setAttribute("profileError", message);
     }
 
     private Optional<MemberSession> requireMember(HttpServletRequest request, HttpServletResponse response)
