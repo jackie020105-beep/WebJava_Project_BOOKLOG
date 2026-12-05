@@ -14,7 +14,8 @@
         button { cursor: pointer; }
         button:disabled { cursor: default; }
         .actions { display: grid; gap: 12px; margin-top: 24px; text-align: center; }
-        #signup-error { color: #9c2626; }
+        #signup-error, #password-error { color: #9c2626; }
+        #password-error { display: block; }
     </style>
 </head>
 <body>
@@ -37,8 +38,10 @@
         <div class="field">
             <label for="password">비밀번호</label>
             <input id="password" name="password" type="password" autocomplete="new-password"
-                   required aria-describedby="password-hint">
-            <small id="password-hint">15~128자</small>
+                   required aria-describedby="password-hint password-error">
+            <small id="password-hint">15~128자
+                <output id="password-error" for="password" role="status"></output>
+            </small>
         </div>
         <div class="field">
             <label for="password-confirm">비밀번호 확인</label>
@@ -81,6 +84,7 @@
     const phone = form.elements.namedItem("phoneNo");
     const idStatus = document.querySelector("#id-status");
     const error = document.querySelector("#signup-error");
+    const passwordError = document.querySelector("#password-error");
     const checkButton = document.querySelector("#check-id");
     const submitButton = document.querySelector("#signup-submit");
     let checkedId = null;
@@ -89,13 +93,20 @@
 
     function updateButtons() {
         const passwordLength = Array.from(password.value).length;
+        const validPassword = passwordLength >= 15 && passwordLength <= 128;
+        const showPasswordError = passwordLength > 0 && !validPassword;
+        const passwordMessage = showPasswordError ? "비밀번호는 15~128자로 입력해 주세요." : "";
+        if (passwordError.textContent !== passwordMessage) {
+            passwordError.textContent = passwordMessage;
+        }
+        password.setAttribute("aria-invalid", String(showPasswordError));
         const nameLength = Array.from(fullName.value.trim()).length;
         const nicknameLength = Array.from(nickname.value.trim()).length;
         const phoneValue = phone.value.trim();
         const validPhone = !phoneValue || /^[0-9]{7,15}$/.test(phoneValue.replaceAll("-", ""));
         checkButton.disabled = checking || submitting || !loginId.validity.valid;
         submitButton.disabled = submitting || checkedId !== loginId.value
-                || !form.matches(":valid") || passwordLength < 15 || passwordLength > 128
+                || !form.matches(":valid") || !validPassword
                 || confirmation.value !== password.value || nameLength < 1 || nameLength > 50
                 || nicknameLength < 2 || nicknameLength > 20 || !validPhone;
     }
