@@ -1,6 +1,7 @@
 package booklog.framework;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import booklog.controller.Controller;
 import jakarta.servlet.ServletException;
@@ -11,7 +12,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet("*.do")
 public class DispatcherServlet extends HttpServlet {
-
     private final HandlerMapping handlerMapping = new HandlerMapping();
 
     @Override
@@ -19,7 +19,30 @@ public class DispatcherServlet extends HttpServlet {
             throws ServletException, IOException {
         String path = request.getServletPath();
         Controller controller = handlerMapping.getController(path);
+        if (controller == null && handlerMapping.getPostController(path) != null) {
+            response.setHeader("Allow", "POST");
+            response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+            return;
+        }
+        dispatch(controller, request, response);
+    }
 
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String path = request.getServletPath();
+        Controller controller = handlerMapping.getPostController(path);
+        if (controller == null && handlerMapping.getController(path) != null) {
+            response.setHeader("Allow", "GET, HEAD");
+            response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+            return;
+        }
+        request.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        dispatch(controller, request, response);
+    }
+
+    private void dispatch(Controller controller, HttpServletRequest request,
+                          HttpServletResponse response) throws ServletException, IOException {
         if (controller == null) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
@@ -32,6 +55,8 @@ public class DispatcherServlet extends HttpServlet {
             throw new ServletException(e);
         }
 
-        request.getRequestDispatcher(view).forward(request, response);
+        if (view != null) {
+            request.getRequestDispatcher(view).forward(request, response);
+        }
     }
 }
