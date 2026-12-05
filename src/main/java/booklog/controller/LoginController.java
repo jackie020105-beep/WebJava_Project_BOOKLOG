@@ -16,6 +16,8 @@ public class LoginController implements Controller {
     static final String WITHDRAWAL_COMPLETED = "withdrawalCompleted";
     private static final String LOGIN_FORM = "/member/loginForm.jsp";
     private static final String LOGIN_SUCCESS = "/WEB-INF/member/loginSuccess.jsp";
+    private static final String LIBRARY_PATH = "/myLibrary.do";
+    private static final String ADMIN_MEMBERS_PATH = "/adminMembers.do";
 
     private final MemberService memberService;
     private final AuthTokenService authTokens;
@@ -33,8 +35,9 @@ public class LoginController implements Controller {
             throws IOException {
         response.setHeader("Cache-Control", "no-store");
         try {
-            if (authentication.currentMember(request, response).isPresent()) {
-                redirect(request, response, "/loginSuccess.do");
+            Optional<MemberSession> current = authentication.currentMember(request, response);
+            if (current.isPresent()) {
+                redirectToHome(request, response, homePath(current.get()));
                 return null;
             }
         } catch (SQLException e) {
@@ -64,6 +67,11 @@ public class LoginController implements Controller {
             }
 
             MemberSession member = found.get();
+            String home = homePath(member);
+            if (home == null) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return null;
+            }
             if (remember) {
                 Optional<String> token = authTokens.issueRememberToken(member);
                 if (token.isEmpty()) {
@@ -76,7 +84,7 @@ public class LoginController implements Controller {
             }
 
             MemberAuthentication.startSession(request, member);
-            redirect(request, response, "/loginSuccess.do");
+            redirect(request, response, home);
             return null;
         } catch (SQLException e) {
             logDatabaseError(request, e);
@@ -87,6 +95,21 @@ public class LoginController implements Controller {
 
     public String showSuccess(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
+        return showDestination(request, response, null);
+    }
+
+    public String showLibrary(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        return showDestination(request, response, "MEMBER");
+    }
+
+    public String showAdminMembers(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        return showDestination(request, response, "ADMIN");
+    }
+
+    private String showDestination(HttpServletRequest request, HttpServletResponse response,
+                                   String requiredRole) throws IOException {
         response.setHeader("Cache-Control", "no-store");
         Optional<MemberSession> member;
         try {
@@ -100,7 +123,16 @@ public class LoginController implements Controller {
             redirect(request, response, "/login.do");
             return null;
         }
-        return showSuccessPage(request, member.get());
+        MemberSession current = member.get();
+        if (requiredRole == null) {
+            redirectToHome(request, response, homePath(current));
+            return null;
+        }
+        if (!requiredRole.equals(current.roleCode())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return null;
+        }
+        return showHomePage(request, current);
     }
 
     public String logout(HttpServletRequest request, HttpServletResponse response)
@@ -119,7 +151,7 @@ public class LoginController implements Controller {
                 logDatabaseError(request, e);
                 response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
                 request.setAttribute("logoutError", "로그아웃을 완료하지 못했습니다. 다시 시도해 주세요.");
-                return showSuccessPage(request, member);
+                return showHomePage(request, member);
             }
         }
         session.invalidate();
@@ -146,11 +178,32 @@ public class LoginController implements Controller {
         return LOGIN_FORM;
     }
 
-    private static String showSuccessPage(HttpServletRequest request, MemberSession member) {
+    private static String showHomePage(HttpServletRequest request, MemberSession member) {
+        boolean regularMember = "MEMBER".equals(member.roleCode());
         request.setAttribute("loginId", member.loginId());
-        request.setAttribute("canViewProfile", "MEMBER".equals(member.roleCode()));
+        request.setAttribute("canViewProfile", regularMember);
+        request.setAttribute("homeTitle", regularMember ? "내 서재" : "관리자 회원 목록");
         MemberAuthentication.exposeCsrf(request);
         return LOGIN_SUCCESS;
+    }
+
+    private static String homePath(MemberSession member) {
+        if ("MEMBER".equals(member.roleCode())) {
+            return LIBRARY_PATH;
+        }
+        if ("ADMIN".equals(member.roleCode())) {
+            return ADMIN_MEMBERS_PATH;
+        }
+        return null;
+    }
+
+    private static void redirectToHome(HttpServletRequest request, HttpServletResponse response,
+                                       String home) throws IOException {
+        if (home == null) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        redirect(request, response, home);
     }
 
     private static void redirect(HttpServletRequest request, HttpServletResponse response, String path)

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>로그인 성공 | BOOKLOG</title>
+    <title>${requestScope.homeTitle} | BOOKLOG</title>
     <style>
         main { max-width: 480px; margin: 64px auto; padding: 0 16px; }
         .error { color: #9c2626; }
@@ -13,7 +13,7 @@
 </head>
 <body>
     <main>
-        <h1>BOOKLOG 로그인 성공</h1>
+        <h1>${requestScope.homeTitle}</h1>
         <p><strong>${requestScope.loginId}</strong> 계정으로 로그인했어요.</p>
         <p ${requestScope.canViewProfile ? "" : "hidden"}>
             <a href="${pageContext.request.contextPath}/myProfile.do">내 정보</a>

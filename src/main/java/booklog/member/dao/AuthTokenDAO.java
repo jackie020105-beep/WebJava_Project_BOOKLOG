@@ -57,11 +57,13 @@ public class AuthTokenDAO {
         String sql = """
                 SELECT 1 FROM T_MEMBER
                 WHERE MEMBER_ID = ? AND AUTH_VERSION = ? AND ACCOUNT_STATUS = 'ACTIVE'
+                  AND ROLE_CODE = ?
                 """;
         try (var connection = DbConnection.open();
              var statement = connection.prepareStatement(sql)) {
             statement.setLong(1, member.memberId());
             statement.setLong(2, member.authVersion());
+            statement.setString(3, member.roleCode());
             try (var rows = statement.executeQuery()) {
                 return rows.next();
             }
