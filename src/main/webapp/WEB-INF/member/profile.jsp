@@ -32,9 +32,9 @@
         <div class="profile-row"><dt>이메일</dt><dd>${requestScope.profileEmail}</dd></div>
         <div class="profile-row"><dt>전화번호</dt><dd>${requestScope.profilePhoneNo}</dd></div>
     </dl>
-    <div class="actions actions-split">
-        <a class="button button-danger" href="${pageContext.request.contextPath}/withdrawal.do">회원탈퇴</a>
+    <div class="actions">
         <a class="button" href="${pageContext.request.contextPath}/myProfileEdit.do">회원정보 수정</a>
+        <a class="button button-danger" href="${pageContext.request.contextPath}/withdrawal.do">회원탈퇴</a>
     </div>
 </main>
 <footer class="site-footer"><p>BOOKLOG · 책과 생각이 쌓이는 곳</p></footer>
