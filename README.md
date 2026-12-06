@@ -1,6 +1,6 @@
 # BOOKLOG - 개인 독서 기록 웹서비스
 
-내 서재에 책을 담고 회독별 독서 상태와 날짜를 기록하는 웹서비스입니다. 회원가입·로그인, 내 정보 조회·수정·탈퇴, 서재 검색·필터, 회독 관리, YES24 도서 검색과 공개 상세, 도서 등록 요청 및 처리 상태 조회를 지원합니다.
+내 서재에 책을 담고 회독별 독서 상태와 날짜를 기록하는 웹서비스입니다. 회원가입·로그인, 내 정보 조회·수정·탈퇴, 서재 검색·필터, 회독 관리, YES24 도서 검색과 공개 상세, 도서 등록 요청 및 처리 상태 조회, 회독별 독후감과 공개 리뷰·별점 관리를 지원합니다.
 
 ## 개발 환경과 로컬 실행
 
@@ -44,6 +44,7 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 5. 탈퇴는 별도 테스트 계정에 도서를 담은 뒤 확인합니다. 해당 계정의 서재·회독은 삭제되고 공통 도서는 유지됩니다.
 6. 도서 찾기에서 YES24 검색 결과와 공개 상세를 연 뒤 서재에 담습니다. 같은 책을 다시 담아도 서재 항목과 회독이 늘지 않는지 확인합니다.
 7. 없는 책 등록 요청에 JPG 또는 PNG 표지 한 장을 첨부하고, 내 도서 등록 요청에 대기 상태와 첨부 링크가 표시되는지 확인합니다. 표지 첨부는 선택이며 최대 5MB입니다.
+8. 내 서재의 도서 상세에서 날짜별 독후감을 작성합니다. 회독을 완독으로 저장한 뒤 최종 독후감 화면에서 해당 회독의 날짜별 글을 확인합니다. 같은 도서 상세에서 리뷰와 별점을 저장하고 공개 도서에 반영되는지 확인합니다.
 
 ## Oracle 데이터베이스 준비
 
@@ -90,6 +91,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 │   ├── member/                   # 회원·인증 DAO, Service, VO
 │   ├── book/                     # 도서 등록 요청 DAO, YES24 연동, 표지 저장, 도서 VO
 │   ├── shelf/                    # 서재·회독 DAO, Service, VO
+│   ├── reading/                  # 독후감·리뷰·별점 DAO와 화면 처리
 │   └── util/                     # Oracle 연결과 비밀번호 해시
 ├── src/main/webapp/
 │   ├── assets/                   # CSS, JavaScript
@@ -98,6 +100,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 │   │   ├── book/                 # 도서 검색, 공개 상세, 등록 요청 JSP
 │   │   ├── member/               # 회원가입, 내 정보, 탈퇴 JSP
 │   │   ├── shelf/                # 서재·회독 JSP
+│   │   ├── reading/              # 독후감·리뷰·별점 JSP
 │   │   ├── tags/                 # 공통 JSP 태그
 │   │   └── web.xml                # 웹 애플리케이션 설정
 │   └── index.jsp
@@ -138,7 +141,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | 7.2 | [구현] BOOKLOG 회원가입·로그인 및 회원정보 관리 | 회원가입·중복 확인, Oracle 회원 저장·인증, 권한별 로그인 이동, 로그인 유지·로그아웃, 내 정보 조회·수정, 일반·정지 회원 본인 탈퇴 | [회원 DAO·Service·VO](src/main/java/booklog/member) · [회원 컨트롤러](src/main/java/booklog/controller) · [라우팅·인증](src/main/java/booklog/framework) · [DB 연결·비밀번호 해시](src/main/java/booklog/util) · [로그인 JSP](src/main/webapp/member/loginForm.jsp) · [회원 JSP](src/main/webapp/WEB-INF/member) · [CSS·JS](src/main/webapp/assets) · [PR #11 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/11/files) | `feature/member-management` | `main` 병합 · 후속 추적 중 | [#9](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/9) |
 | 7.3 | [구현] 내 서재 및 회독 관리 | 서재 검색·상태 필터·최근 편집순, 도서 담기·삭제, 상세에서 회독 상태·날짜 수정, 새 회독 시작, 탈퇴 시 서재·회독 정리 | [서재 컨트롤러](src/main/java/booklog/controller/BookshelfController.java) · [서재 DAO·Service·VO](src/main/java/booklog/shelf) · [공통 도서 VO](src/main/java/booklog/book/vo/Book.java) · [서재 JSP](src/main/webapp/WEB-INF/shelf) · [Oracle 스키마 SQL](db/oracle/02-schema.sql) · [PR #12 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/12/files) | `feature/bookshelf-reading` | 완료 · `main` 병합 | [#10](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/10) |
 | 7.4 | [구현] 도서 검색 및 등록 요청 | YES24 검색·공개 상세·서재 담기, 없는 책 등록 요청·표지 첨부, 요청 상태 조회·보완 재요청 | [도서 DAO·Service·VO](src/main/java/booklog/book) · [도서 검색 컨트롤러](src/main/java/booklog/controller/BookSearchController.java) · [등록 요청 컨트롤러](src/main/java/booklog/controller/BookRequestController.java) · [도서 JSP](src/main/webapp/WEB-INF/book) · [Oracle 갱신 SQL](db/oracle/04-book-search-request.sql) · [PR #14 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/14/files) | `feature/book-search-request` | 완료 · `main` 병합 | [#13](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/13) |
-| 7.5 | [구현] 독후감·리뷰·별점 관리 | 회독별 날짜별·최종 독후감, 내 서재 상세에서 리뷰·별점 편집 | [독후감·리뷰 소스](src/main/java/booklog/reading) · [Oracle SQL](db/oracle/05-reviews-ratings.sql) | `feature/reviews-ratings` | 진행 중 | [#15](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/15) |
+| 7.5 | [구현] 독후감·리뷰·별점 관리 | 회독별 날짜별·최종 독후감, 내 서재 상세에서 리뷰·별점 편집 | [독후감·리뷰 소스](src/main/java/booklog/reading) · [Oracle SQL](db/oracle/05-reviews-ratings.sql) · [PR #16 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/16/files) | `feature/reviews-ratings` | 완료 · `main` 병합 | [#15](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/15) |
 | 7.6 | [구현] 글귀 및 사용자 반응 | 글귀 작성·저장, 좋아요, 글귀 순위 조회 | - | `feature/quotes-reactions` | 예정 | - |
 | 7.7 | [구현] 관리자 회원·도서 관리 | 회원 조회·관리, 도서 등록 요청 검토, 공통 도서 수정 | - | `feature/admin-members-books` | 예정 | - |
 | 7.8 | [구현] 신고 처리 및 추천 글귀 관리 | 신고 접수·처리, 경고·제재 이력, 추천 글귀 선정 | - | `feature/reports-featured-quotes` | 예정 | - |
