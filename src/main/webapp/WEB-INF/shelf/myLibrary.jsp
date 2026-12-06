@@ -112,7 +112,7 @@
         <% } %>
     </section>
     <section class="shelf-section" aria-labelledby="available-books">
-        <h2 id="available-books">서재에 담을 공통 도서</h2>
+        <h2 id="available-books">최근 등록된 도서</h2>
         <% if (available.isEmpty()) { %>
             <p>새로 담을 도서가 없습니다.</p>
         <% } else { %>
