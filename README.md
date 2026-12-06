@@ -238,19 +238,6 @@ COMMIT;
 | 7 | [src/main](src/main) | [기능 구현 이슈 - 관련 소스 참조](#기능-구현-이슈) | Servlet, JSP 및 기능별 구현 | [기능 구현 이슈 참조](#기능-구현-이슈) |
 | 8 | 작성 예정 | 테스트 결과서 | 기능 및 예외 동작 검증 | - |
 
-## 7.3 설계 문서 변경 이력
-
-요구사항·기능명세서 v5.4와 화면설계서 v5에 내 서재의 최근 편집순·전체 표시, 도서 상세의 회독 직접 편집, 새 회독 시작과 내 정보 버튼 배치를 반영했습니다. 테이블 정의서 v1.2와 논리 ERD에는 `T_SHELF.LAST_EDITED_AT`을 반영했습니다.
-
-| 문서 | 이전 파일 또는 버전 | 현재 위치와 버전 |
-| --- | --- | --- |
-| 서재·내 정보 화면 디자인 PNG | `화면디자인v.4/화면디자인v.4.png` | [화면디자인v.3/화면디자인v.3.1.png](docs/02_StoryBoard/화면디자인v.3/화면디자인v.3.1.png) |
-| 개념 ERD PNG | `개념ERD v1.1.drawio.png` | [개념 ERD v2](docs/03_ERD/ERD_v.2/개념ERD%20v2.drawio.png) |
-| 논리 ERD 이전판 PNG | `논리ERD v1.1.drawio.png` | [논리 ERD v2](docs/03_ERD/ERD_v.2/논리ERD%20v2.drawio.png) |
-| 논리 ERD 서재 개정판 PNG | `논리ERD v1.2.drawio.png` | [논리·물리 ERD v2.1](docs/03_ERD/ERD_v.2/논리ERD%20v2.1.drawio.png) |
-| 논리 ERD 편집 원본 | `논리ERD v1.2.drawio` | 저장소에서 제거 · [삭제 커밋](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/commit/efabf076557a2e14a5af331f29800f7ad8b88871) |
-
-테이블 정의서 v1.2의 기준 논리 ERD 표기는 v2.1로 갱신했습니다. Figma 링크는 개정 화면을, 저장소 PNG 링크는 내보낸 이미지 파일을 엽니다. [이슈 #10](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/10)
 
 ## 기능 구현 이슈
 
