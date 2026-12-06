@@ -21,7 +21,7 @@
 | 로그인 | [login.do](http://localhost:8080/BOOKLOG/login.do) | 로그인 전 |
 | 회원가입 | [signup.do](http://localhost:8080/BOOKLOG/signup.do) | 로그인 전 |
 | 내 서재 | [myLibrary.do](http://localhost:8080/BOOKLOG/myLibrary.do) | 일반 회원 로그인 |
-| 내 서재 도서 상세 | `/BOOKLOG/myLibraryDetail.do?shelfId=…` | 내 서재에서 도서 제목 선택 |
+| 내 서재 도서 상세 | `http://localhost:8080/BOOKLOG/myLibraryDetail.do?shelfId={서재도서번호}` | 내 서재에서 도서 제목을 선택하면 번호가 자동으로 들어감 |
 | 내 정보 | [myProfile.do](http://localhost:8080/BOOKLOG/myProfile.do) | 일반 회원 로그인 |
 | 내 정보 수정 | [myProfileEdit.do](http://localhost:8080/BOOKLOG/myProfileEdit.do) | 일반 회원 로그인 |
 | 일반 회원 탈퇴 확인 | [withdrawal.do](http://localhost:8080/BOOKLOG/withdrawal.do) | 일반 회원 로그인 후 내 정보에서 진입 |
