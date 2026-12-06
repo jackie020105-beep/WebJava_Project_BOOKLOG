@@ -2,7 +2,7 @@ package booklog.shelf.vo;
 
 import booklog.book.vo.Book;
 
-public record ShelfEntry(long shelfId, Book book, int roundNo, String readStatus) {
+public record ShelfEntry(long shelfId, Book book, int roundNo, String readStatus, Integer score) {
     public String statusLabel() {
         return statusLabel(readStatus);
     }

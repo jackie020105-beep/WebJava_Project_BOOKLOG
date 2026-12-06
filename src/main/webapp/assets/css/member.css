@@ -117,3 +117,16 @@ a { color: var(--primary); }
     .confirmation-page { padding: 28px 16px; }
     .confirmation-panel { padding: 24px; }
 }
+
+.reading-context { margin-top: 24px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.reading-context-note + .reading-context-note { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.reading-context .reading-form textarea { min-height: 170px; }
+.reading-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rating-stars { display: flex; gap: 4px; align-items: center; }
+.rating-star { position: relative; padding: 4px; font-size: 1.8rem; color: var(--primary); cursor: pointer; }
+.rating-star input, .rating-clear input { position: absolute; opacity: 0; }
+.rating-star input:focus-visible + span, .rating-clear input:focus-visible + span { outline: 2px solid currentColor; }
+.rating-star .filled { display: none; }
+.rating-star:has(input:checked, ~ .rating-star input:checked) .empty { display: none; }
+.rating-star:has(input:checked, ~ .rating-star input:checked) .filled { display: inline; }
+.rating-clear { margin-left: 12px; cursor: pointer; text-decoration: underline; }

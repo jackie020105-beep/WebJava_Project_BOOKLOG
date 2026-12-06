@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import booklog.book.service.Yes24Client;
 import booklog.framework.MemberAuthentication;
 import booklog.member.vo.MemberSession;
+import booklog.reading.ReadingContentController;
 import booklog.shelf.service.BookshelfService;
 import booklog.shelf.service.BookshelfService.AddResult;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,11 +26,14 @@ public final class BookSearchController implements Controller {
     private final Yes24Client yes24;
     private final MemberAuthentication authentication;
     private final BookshelfService bookshelf;
+    private final ReadingContentController reading;
 
-    public BookSearchController(Yes24Client yes24, MemberAuthentication authentication, BookshelfService bookshelf) {
+    public BookSearchController(Yes24Client yes24, MemberAuthentication authentication, BookshelfService bookshelf,
+                                ReadingContentController reading) {
         this.yes24 = yes24;
         this.authentication = authentication;
         this.bookshelf = bookshelf;
+        this.reading = reading;
     }
 
     @Override
@@ -84,8 +88,15 @@ public final class BookSearchController implements Controller {
         if (result.status() == Yes24Client.Status.OK) {
             request.setAttribute("bookDetail", result.book());
             try {
-                request.setAttribute("alreadyOnShelf",
-                        bookshelf.hasYes24Book(member.memberId(), itemId, result.book().isbn13()));
+                var bookId = bookshelf.findYes24Book(itemId, result.book().isbn13());
+                if (bookId.isPresent()) {
+                    var content = reading.exposePublic(request, member.memberId(), bookId.getAsLong());
+                    request.setAttribute("alreadyOnShelf", content == null
+                            ? bookshelf.hasYes24Book(member.memberId(), itemId, result.book().isbn13())
+                            : content.shelfId() != null);
+                } else {
+                    reading.exposeEmptyPublic(request);
+                }
             } catch (SQLException error) {
                 logDatabaseError(request, error);
             }

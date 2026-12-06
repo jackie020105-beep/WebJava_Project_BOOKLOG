@@ -39,10 +39,11 @@ public class BookshelfService {
         DELETED, NOT_FOUND, MEMBER_UNAVAILABLE
     }
 
-    public record Search(boolean byAuthor, String keyword, String status) {
-        public static Search from(String field, String keyword, String status) {
+    public record Search(boolean byAuthor, String keyword, String status, String rating) {
+        public static Search from(String field, String keyword, String status, String rating) {
             return new Search("AUTHOR".equals(field), keyword == null ? "" : keyword.strip(),
-                    status != null && ROUND_STATES.contains(status) ? status : "");
+                    status != null && ROUND_STATES.contains(status) ? status : "",
+                    rating != null && rating.matches("[1-5]|UNRATED") ? rating : "");
         }
     }
 
@@ -68,9 +69,10 @@ public class BookshelfService {
         List<Book> available;
         boolean empty;
         try (var connection = DbConnection.open()) {
-            matches = dao.findShelf(connection, memberId, search.byAuthor(), keyword, status);
+            String rating = search.rating().isEmpty() ? null : search.rating();
+            matches = dao.findShelf(connection, memberId, search.byAuthor(), keyword, status, rating);
             empty = matches.isEmpty()
-                    && ((keyword == null && status == null) || !dao.hasShelfBooks(connection, memberId));
+                    && ((keyword == null && status == null && rating == null) || !dao.hasShelfBooks(connection, memberId));
             available = dao.findAvailableBooks(connection, memberId);
         }
 
@@ -100,7 +102,7 @@ public class BookshelfService {
             Book display = displayBook(book, detail);
             String field = search.byAuthor() ? display.author() : display.title();
             if (keyword.isEmpty() || (detail != null && field.toLowerCase(Locale.ROOT).contains(keyword))) {
-                visible.add(new ShelfEntry(entry.shelfId(), display, entry.roundNo(), entry.readStatus()));
+                visible.add(new ShelfEntry(entry.shelfId(), display, entry.roundNo(), entry.readStatus(), entry.score()));
             }
         }
         return List.copyOf(visible);
@@ -136,6 +138,12 @@ public class BookshelfService {
 
     public AddResult addBook(MemberSession member, long bookId) throws SQLException {
         return inTransaction(connection -> addBook(connection, member, bookId));
+    }
+
+    public OptionalLong findYes24Book(String itemId, String isbn13) throws SQLException {
+        try (var connection = DbConnection.open()) {
+            return dao.findYes24Book(connection, itemId, validIsbn13(isbn13));
+        }
     }
 
     public boolean hasYes24Book(long memberId, String itemId, String isbn13) throws SQLException {

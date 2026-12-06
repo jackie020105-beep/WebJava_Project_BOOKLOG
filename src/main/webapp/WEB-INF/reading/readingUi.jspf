@@ -1,0 +1,12 @@
+<%@ page pageEncoding="UTF-8" %>
+<%!
+    private String text(String input) {
+        return input == null ? "" : input.replace("&", "&amp;").replace("<", "&lt;")
+                .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
+    }
+
+    private String excerpt(String body) {
+        int length = body.codePointCount(0, body.length());
+        return length <= 100 ? body : body.substring(0, body.offsetByCodePoints(0, 100)) + "…";
+    }
+%>

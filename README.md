@@ -73,6 +73,10 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 
 2단계 실행 후 `BOOKLOG` 계정으로 [04-book-search-request.sql](db/oracle/04-book-search-request.sql)을 실행합니다. 이 스크립트는 도서 등록 요청과 검토, 로컬 표지 파일, 파일 정리 대상 테이블을 구성하고 `T_BOOK`의 표지 외래 키와 도서 출처 제약을 적용합니다. 3단계의 테스트 도서는 선택입니다.
 
+### 5. 독후감·리뷰·별점 테이블 준비
+
+2단계 적용을 마친 뒤 `BOOKLOG` 계정에서 [05-reviews-ratings.sql](db/oracle/05-reviews-ratings.sql)을 스크립트로 실행합니다. 설치 결과에서 `T_POST`와 `T_RATING`을 확인합니다.
+
 ## 프로젝트 구조
 
 ```text
@@ -117,9 +121,9 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | --- | --- | --- | --- | --- |
 | - | [guides/](guides/) | [commit-policy.md](guides/commit-policy.md) | 커밋 메시지 정책 | - |
 | - | [guides/](guides/) | [implementation-guide.md](guides/implementation-guide.md) | 기능 구현 공통 규칙 | - |
-| 1 | [docs/00_SRS/](docs/00_SRS/) | [요구사항&기능명세서_v.5.4.xlsx](docs/00_SRS/%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%26%EA%B8%B0%EB%8A%A5%EB%AA%85%EC%84%B8%EC%84%9C_v.5.4.xlsx) | 요구사항 및 기능명세 | [#1](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/1) |
+| 1 | [docs/00_SRS/](docs/00_SRS/) | [요구사항&기능명세서_v.5.5.xlsx](docs/00_SRS/%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%26%EA%B8%B0%EB%8A%A5%EB%AA%85%EC%84%B8%EC%84%9C_v.5.5.xlsx) | 요구사항 및 기능명세 | [#1](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/1) |
 | 2 | [docs/01_UseCase/](docs/01_UseCase/) | [UseCase_v.2.png](docs/01_UseCase/UseCase_v.2.png) | 사용자별 기능과 시스템의 관계 | [#2](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/2) |
-| 3 | [docs/02_StoryBoard/](docs/02_StoryBoard/) | [화면설계서 v5](docs/02_StoryBoard/화면설계서.md) · [Figma 개정 화면](https://www.figma.com/design/tmFU3v51azApeajGWcxRGD/?node-id=233-1159) · [화면 디자인 PNG v3.1](docs/02_StoryBoard/화면디자인v.3/화면디자인v.3.1.png) | 화면 구성 및 이동 흐름 | [#3](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/3) |
+| 3 | [docs/02_StoryBoard/](docs/02_StoryBoard/) | [화면설계서 v5.1](docs/02_StoryBoard/화면설계서.md) · [Figma 7.5 디자인 v5.1](https://www.figma.com/design/tmFU3v51azApeajGWcxRGD/?node-id=243-1159) · [Figma 7.5 화면설계서 v5.1](https://www.figma.com/design/tmFU3v51azApeajGWcxRGD/?node-id=244-3613) · [Figma 7.3 개정 화면](https://www.figma.com/design/tmFU3v51azApeajGWcxRGD/?node-id=233-1159) · [화면 디자인 PNG v3.1](docs/02_StoryBoard/화면디자인v.3/화면디자인v.3.1.png) | 화면 구성 및 이동 흐름 | [#3](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/3) |
 | 4 | [docs/03_ERD/](docs/03_ERD/) | [개념 ERD v2](docs/03_ERD/ERD_v.2/개념ERD%20v2.drawio.png) · [논리·물리 ERD v2.1](docs/03_ERD/ERD_v.2/논리ERD%20v2.1.drawio.png) · [테이블 정의서 v1.2](docs/03_ERD/테이블정의서.md) | 데이터·테이블 관계 설계 · [Oracle 스키마 SQL](db/oracle/02-schema.sql) | [#5](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/5) |
 | 5 | [docs/04_ClassDiagram/](docs/04_ClassDiagram/) | [클래스다이어그램v2.drawio.png](docs/04_ClassDiagram/%ED%81%B4%EB%9E%98%EC%8A%A4%EB%8B%A4%EC%9D%B4%EC%96%B4%EA%B7%B8%EB%9E%A8v2.drawio.png) | 클래스의 역할과 관계 설계 | [#6](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/6) |
 | 6 | [docs/05_SequentialDiagram/](docs/05_SequentialDiagram/) | [SequentialDiagramv2.drawio.png](docs/05_SequentialDiagram/SequentialDiagramv2.drawio.png) | 기능별 요청과 처리 흐름 설계 | [#7](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/7) |
@@ -134,7 +138,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | 7.2 | [구현] BOOKLOG 회원가입·로그인 및 회원정보 관리 | 회원가입·중복 확인, Oracle 회원 저장·인증, 권한별 로그인 이동, 로그인 유지·로그아웃, 내 정보 조회·수정, 일반·정지 회원 본인 탈퇴 | [회원 DAO·Service·VO](src/main/java/booklog/member) · [회원 컨트롤러](src/main/java/booklog/controller) · [라우팅·인증](src/main/java/booklog/framework) · [DB 연결·비밀번호 해시](src/main/java/booklog/util) · [로그인 JSP](src/main/webapp/member/loginForm.jsp) · [회원 JSP](src/main/webapp/WEB-INF/member) · [CSS·JS](src/main/webapp/assets) · [PR #11 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/11/files) | `feature/member-management` | `main` 병합 · 후속 추적 중 | [#9](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/9) |
 | 7.3 | [구현] 내 서재 및 회독 관리 | 서재 검색·상태 필터·최근 편집순, 도서 담기·삭제, 상세에서 회독 상태·날짜 수정, 새 회독 시작, 탈퇴 시 서재·회독 정리 | [서재 컨트롤러](src/main/java/booklog/controller/BookshelfController.java) · [서재 DAO·Service·VO](src/main/java/booklog/shelf) · [공통 도서 VO](src/main/java/booklog/book/vo/Book.java) · [서재 JSP](src/main/webapp/WEB-INF/shelf) · [Oracle 스키마 SQL](db/oracle/02-schema.sql) · [PR #12 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/12/files) | `feature/bookshelf-reading` | 완료 · `main` 병합 | [#10](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/10) |
 | 7.4 | [구현] 도서 검색 및 등록 요청 | YES24 검색·공개 상세·서재 담기, 없는 책 등록 요청·표지 첨부, 요청 상태 조회·보완 재요청 | [도서 DAO·Service·VO](src/main/java/booklog/book) · [도서 검색 컨트롤러](src/main/java/booklog/controller/BookSearchController.java) · [등록 요청 컨트롤러](src/main/java/booklog/controller/BookRequestController.java) · [도서 JSP](src/main/webapp/WEB-INF/book) · [Oracle 갱신 SQL](db/oracle/04-book-search-request.sql) · [PR #14 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/14/files) | `feature/book-search-request` | 완료 · `main` 병합 | [#13](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/13) |
-| 7.5 | [구현] 독후감·리뷰·별점 관리 | 날짜별·최종 독후감, 공개 리뷰와 별점 작성·수정 | - | `feature/reviews-ratings` | 예정 | - |
+| 7.5 | [구현] 독후감·리뷰·별점 관리 | 회독별 날짜별·최종 독후감, 내 서재 상세에서 리뷰·별점 편집 | [독후감·리뷰 소스](src/main/java/booklog/reading) · [Oracle SQL](db/oracle/05-reviews-ratings.sql) | `feature/reviews-ratings` | 진행 중 | [#15](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/15) |
 | 7.6 | [구현] 글귀 및 사용자 반응 | 글귀 작성·저장, 좋아요, 글귀 순위 조회 | - | `feature/quotes-reactions` | 예정 | - |
 | 7.7 | [구현] 관리자 회원·도서 관리 | 회원 조회·관리, 도서 등록 요청 검토, 공통 도서 수정 | - | `feature/admin-members-books` | 예정 | - |
 | 7.8 | [구현] 신고 처리 및 추천 글귀 관리 | 신고 접수·처리, 경고·제재 이력, 추천 글귀 선정 | - | `feature/reports-featured-quotes` | 예정 | - |

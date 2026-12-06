@@ -17,6 +17,7 @@ import booklog.book.service.Yes24Client;
 import booklog.book.vo.BookRequestInput;
 import booklog.framework.MemberAuthentication;
 import booklog.member.vo.MemberSession;
+import booklog.reading.ReadingContentController;
 import booklog.shelf.service.BookshelfService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,11 +36,14 @@ public final class BookRequestController {
     private final BookRequestDAO dao;
     private final MemberAuthentication authentication;
     private final BookshelfService bookshelf;
+    private final ReadingContentController reading;
 
-    public BookRequestController(BookRequestDAO dao, MemberAuthentication authentication, BookshelfService bookshelf) {
+    public BookRequestController(BookRequestDAO dao, MemberAuthentication authentication, BookshelfService bookshelf,
+                                 ReadingContentController reading) {
         this.dao = dao;
         this.authentication = authentication;
         this.bookshelf = bookshelf;
+        this.reading = reading;
     }
 
     public String showForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -219,6 +223,7 @@ public final class BookRequestController {
                 return null;
             }
             request.setAttribute("approvedRequestBook", book.get());
+            reading.exposePublic(request, member.memberId(), bookId);
             HttpSession session = request.getSession(false);
             if (session != null) {
                 synchronized (session) {
