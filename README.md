@@ -1,6 +1,6 @@
 # BOOKLOG - 개인 독서 기록 웹서비스
 
-내 서재에 책을 담고 회독별 독서 상태와 날짜를 기록하는 웹서비스입니다. 현재 회원가입·로그인, 내 정보 관리와 내 서재·회독을 사용할 수 있습니다.
+내 서재에 책을 담고 회독별 독서 상태와 날짜를 기록하는 웹서비스입니다. 회원가입·로그인, 내 정보 조회·수정·탈퇴, 서재 검색·필터와 회독 관리를 지원합니다.
 
 ## 개발 환경과 로컬 실행
 
@@ -9,10 +9,11 @@
 
 1. [Oracle 데이터베이스 준비](#oracle-데이터베이스-준비)를 완료합니다.
 2. 저장소를 클론한 뒤 Eclipse에서 **File → Import → General → Existing Projects into Workspace**로 `BOOKLOG`를 가져옵니다.
-3. Eclipse의 **Server → Runtime Environments**에서 **Apache Tomcat v11.0**을 등록하고 JDK 21을 선택합니다.
+3. Eclipse의 **Window → Preferences → Server → Runtime Environments**에서 **Apache Tomcat v11.0**을 등록하고 설치 경로와 JDK 21을 지정합니다.
 4. [Oracle JDBC 다운로드](https://www.oracle.com/database/technologies/appdev/jdbc-downloads.html)에서 준비한 `ojdbc17.jar`를 `src/main/webapp/WEB-INF/lib/`에 넣습니다. 폴더가 없으면 만듭니다. 드라이버는 로컬 실행 환경에서 준비합니다.
-5. **Servers**에서 Tomcat을 더블클릭하고 **Open launch configuration → Environment**에서 `BOOKLOG_DB_PASSWORD`에 BOOKLOG DB 계정 비밀번호를 설정합니다. 설정을 저장한 뒤 Tomcat을 재시작합니다. 실제 비밀번호는 로컬 실행 설정에만 저장합니다.
-6. `src/main/webapp/index.jsp`를 우클릭하고 **Run As → Run on Server**로 실행합니다.
+5. Eclipse의 **Servers** 뷰에 Tomcat이 없으면 빈 곳을 우클릭해 **New → Server**에서 **Tomcat v11.0 Server**를 만들고 `BOOKLOG`를 추가합니다. [Eclipse 서버 생성 안내](https://help.eclipse.org/latest/topic/org.eclipse.wst.server.ui.doc.user/topics/twcrtins.html)
+6. **Servers**에서 Tomcat을 더블클릭하고 **Open launch configuration → Environment**에 `BOOKLOG_DB_PASSWORD`를 추가합니다. 값은 Oracle의 `BOOKLOG` 계정 비밀번호입니다. 설정을 저장하고, 서버가 실행 중이면 재시작합니다.
+7. `src/main/webapp/index.jsp`를 우클릭하고 **Run As → Run on Server**로 실행합니다.
 
 | 화면 | 주소 | 접속 조건 |
 | --- | --- | --- |
@@ -23,15 +24,17 @@
 | 내 서재 도서 상세 | `/BOOKLOG/myLibraryDetail.do?shelfId=…` | 내 서재에서 도서 제목 선택 |
 | 내 정보 | [myProfile.do](http://localhost:8080/BOOKLOG/myProfile.do) | 일반 회원 로그인 |
 | 내 정보 수정 | [myProfileEdit.do](http://localhost:8080/BOOKLOG/myProfileEdit.do) | 일반 회원 로그인 |
+| 일반 회원 탈퇴 확인 | [withdrawal.do](http://localhost:8080/BOOKLOG/withdrawal.do) | 일반 회원 로그인 후 내 정보에서 진입 |
 | 정지 회원 탈퇴 본인 확인 | [suspendedWithdrawal.do](http://localhost:8080/BOOKLOG/suspendedWithdrawal.do) | 정지 회원 계정으로 본인 확인 |
 | 관리자 진입 화면 | [adminMembers.do](http://localhost:8080/BOOKLOG/adminMembers.do) | 관리자 로그인 · 회원 목록 기능은 7.7 범위 |
 
 ### 로컬 동작 확인
 
-1. 회원가입 후 일반 회원으로 로그인해 내 서재와 내 정보를 엽니다.
-2. 내 서재에서 공통 도서를 담고 도서 상세에서 1회독을 확인합니다.
-3. 독서 상태와 날짜를 저장하고, 최근 회독을 완독으로 저장한 뒤 새 회독을 시작해 이전 회독이 유지되는지 확인합니다.
-4. 로그아웃한 뒤 다시 로그인합니다. 탈퇴 테스트는 별도 테스트 계정으로 진행하며, 해당 계정의 서재·회독 삭제와 공통 도서 유지 여부를 확인합니다.
+1. 회원가입에서 아이디 중복 확인을 하고, 가입한 일반 회원으로 로그인해 내 서재와 내 정보를 엽니다.
+2. 내 서재에 담을 공통 도서가 없다면 [서재 테스트용 도서](#3-서재-테스트용-도서-넣기-선택)를 먼저 추가합니다. 도서를 담은 뒤 상세 화면에서 1회독을 확인합니다.
+3. 상세 화면에서 독서 상태와 날짜를 저장합니다. 최근 회독을 완독으로 저장한 뒤 새 회독을 시작해 이전 기록이 유지되는지 확인합니다.
+4. 로그인 유지를 선택하고 브라우저를 다시 열었을 때 인증이 복원되는지 확인합니다. 로그아웃 후 내 서재에 접근하면 다시 로그인해야 합니다.
+5. 탈퇴는 별도 테스트 계정에 도서를 담은 뒤 확인합니다. 해당 계정의 서재·회독은 삭제되고 공통 도서는 유지됩니다.
 
 ## Oracle 데이터베이스 준비
 
@@ -50,7 +53,7 @@ GRANT CREATE SESSION, CREATE TABLE TO BOOKLOG;
 
 ### 2. 회원·인증·서재 테이블 설치 또는 갱신
 
-SQL Developer에서 **BOOKLOG 계정**으로 `FREEPDB1`에 접속한 뒤, 아래 블록 전체를 **F5(스크립트 실행)**로 실행합니다. 신규 DB에서는 테이블 5개를 생성합니다. 기존 DB에서는 이미 있는 테이블과 데이터를 유지하며, `T_SHELF`에 `LAST_EDITED_AT`이 없을 때 해당 열을 추가합니다. 마지막 조회에서 테이블 5개와 `UX_T_ROUND_ONE_INCOMPLETE` 고유 인덱스를 확인합니다.
+SQL Developer에서 **BOOKLOG 계정**으로 `FREEPDB1`에 접속한 뒤, 아래 블록 전체를 **F5(스크립트 실행)**로 실행합니다. 신규 DB에서는 테이블 5개를 생성합니다. 기존 DB에서는 이미 있는 테이블과 데이터를 유지하며, `T_SHELF`에 `LAST_EDITED_AT`이 없을 때 해당 열을 추가합니다. 기존 테이블의 다른 열과 제약은 자동으로 갱신되지 않습니다. 마지막 조회에서 테이블 5개와 `UX_T_ROUND_ONE_INCOMPLETE` 고유 인덱스를 확인합니다.
 
 ```sql
 CREATE TABLE IF NOT EXISTS t_member (
@@ -207,7 +210,7 @@ COMMIT;
 │   ├── WEB-INF/
 │   │   ├── member/               # 회원가입, 내 정보, 탈퇴 JSP
 │   │   ├── shelf/                # 서재·회독 JSP
-│   │   └── web.xml
+│   │   └── web.xml                # 웹 애플리케이션 설정
 │   └── index.jsp
 └── README.md
 ```
@@ -238,14 +241,13 @@ COMMIT;
 | 7 | [src/main](src/main) | [기능 구현 이슈 - 관련 소스 참조](#기능-구현-이슈) | Servlet, JSP 및 기능별 구현 | [기능 구현 이슈 참조](#기능-구현-이슈) |
 | 8 | 작성 예정 | 테스트 결과서 | 기능 및 예외 동작 검증 | - |
 
-
 ## 기능 구현 이슈
 
-| 순서 | 이슈 제목 | 작업 범위 | 관련 소스 | 작업 브랜치 | 상태 | 이슈 |
+| 순서 | 이슈 제목 | 작업 범위 | 관련 소스 및 변경 파일 | 작업 브랜치 | 상태 | 이슈 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 7.1 | [구현] BOOKLOG 웹 프로젝트 초기 설정 및 로그인 화면 연결 | Eclipse·Tomcat 설정, 공통 요청 처리 구조, `/login.do` 연결 | [Controller.java](src/main/java/booklog/controller/Controller.java) · [LoginController.java](src/main/java/booklog/controller/LoginController.java) · [DispatcherServlet.java](src/main/java/booklog/framework/DispatcherServlet.java) · [HandlerMapping.java](src/main/java/booklog/framework/HandlerMapping.java) · [index.jsp](src/main/webapp/index.jsp) · [loginForm.jsp](src/main/webapp/member/loginForm.jsp) | `main` | 완료 | [#8](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/8) |
-| 7.2 | [구현] BOOKLOG 회원가입·로그인 및 회원정보 관리 | Oracle 회원 저장·인증, 로그인 유지·로그아웃, 내 정보 조회·수정·탈퇴, 회원 화면 구현 | [회원 소스](src/main/java/booklog/member) | `feature/member-management` | `main` 병합 · 후속 추적 중 | [#9](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/9) |
-| 7.3 | [구현] 내 서재 및 회독 관리 | 서재 검색·목록·상세, 도서 담기·삭제, 회독 상태·날짜 편집, 탈퇴 시 서재·회독 정리 | [서재 소스](src/main/java/booklog/shelf) | `feature/bookshelf-reading` | 완료 · `main` 병합 | [#10](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/10) |
+| 7.2 | [구현] BOOKLOG 회원가입·로그인 및 회원정보 관리 | 회원가입·중복 확인, Oracle 회원 저장·인증, 권한별 로그인 이동, 로그인 유지·로그아웃, 내 정보 조회·수정, 일반·정지 회원 본인 탈퇴 | [회원 DAO·Service·VO](src/main/java/booklog/member) · [회원 컨트롤러](src/main/java/booklog/controller) · [라우팅·인증](src/main/java/booklog/framework) · [DB 연결·비밀번호 해시](src/main/java/booklog/util) · [로그인 JSP](src/main/webapp/member/loginForm.jsp) · [회원 JSP](src/main/webapp/WEB-INF/member) · [CSS·JS](src/main/webapp/assets) · [PR #11 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/11/files) | `feature/member-management` | `main` 병합 · 후속 추적 중 | [#9](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/9) |
+| 7.3 | [구현] 내 서재 및 회독 관리 | 서재 검색·상태 필터·최근 편집순, 도서 담기·삭제, 상세에서 회독 상태·날짜 수정, 새 회독 시작, 탈퇴 시 서재·회독 정리 | [서재 컨트롤러](src/main/java/booklog/controller/BookshelfController.java) · [서재 DAO·Service·VO](src/main/java/booklog/shelf) · [공통 도서 VO](src/main/java/booklog/book/vo/Book.java) · [서재 JSP](src/main/webapp/WEB-INF/shelf) · [Oracle 테이블](#oracle-데이터베이스-준비) · [PR #12 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/12/files) | `feature/bookshelf-reading` | 완료 · `main` 병합 | [#10](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/10) |
 | 7.4 | [구현] 도서 검색 및 등록 요청 | YES24 검색, 공개 도서 상세, 없는 책 등록 요청 및 진행 상태 조회 | - | `feature/book-search-request` | 예정 | - |
 | 7.5 | [구현] 독후감·리뷰·별점 관리 | 날짜별·최종 독후감, 공개 리뷰와 별점 작성·수정 | - | `feature/reviews-ratings` | 예정 | - |
 | 7.6 | [구현] 글귀 및 사용자 반응 | 글귀 작성·저장, 좋아요, 글귀 순위 조회 | - | `feature/quotes-reactions` | 예정 | - |
