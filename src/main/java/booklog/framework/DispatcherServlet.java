@@ -3,14 +3,18 @@ package booklog.framework;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+import booklog.book.service.BookCoverStorage;
 import booklog.controller.Controller;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet("*.do")
+@MultipartConfig(fileSizeThreshold = 0, maxFileSize = BookCoverStorage.MAX_BYTES + 128 * 1024,
+        maxRequestSize = BookCoverStorage.MAX_BYTES + 256 * 1024)
 public class DispatcherServlet extends HttpServlet {
     private final HandlerMapping handlerMapping = new HandlerMapping();
 

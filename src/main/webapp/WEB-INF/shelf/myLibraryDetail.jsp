@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
-<%@ page import="java.net.URI,booklog.book.vo.Book,booklog.shelf.vo.ShelfDetail" %>
+<%@ taglib prefix="booklog" tagdir="/WEB-INF/tags" %>
+<%@ page import="booklog.book.vo.Book,booklog.shelf.vo.ShelfDetail" %>
 <%!
     private String escapeHtml(String value) {
         if (value == null) {
@@ -9,27 +10,11 @@
                 .replace("\"", "&quot;").replace("'", "&#39;");
     }
 
-    private String coverUrl(String value) {
-        if (value == null) {
-            return null;
-        }
-        try {
-            URI uri = URI.create(value);
-            return uri.getHost() != null
-                    && ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                    ? uri.toASCIIString() : null;
-        } catch (IllegalArgumentException error) {
-            return null;
-        }
-    }
-
-
 %>
 <%
     ShelfDetail detail = (ShelfDetail) request.getAttribute("shelfDetail");
     ShelfDetail.Round selected = (ShelfDetail.Round) request.getAttribute("selectedRound");
     Book book = detail.book();
-    String cover = coverUrl(book.coverUrl());
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -37,12 +22,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= escapeHtml(book.title()) %> | BOOKLOG</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/member.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/member.css?v=shelf-cover">
+    <script defer src="${pageContext.request.contextPath}/assets/js/shelf-cover.js"></script>
     <style>
         .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; margin-top: 24px; }
         .detail-card { min-width: 0; padding: 24px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
-        .book-cover { display: grid; place-items: center; margin: 0 auto 20px; width: min(100%, 180px); aspect-ratio: 2 / 3; border-radius: 8px; background: var(--soft); color: var(--muted); }
-        img.book-cover { height: auto; object-fit: contain; }
+        .detail-card .shelf-cover { width: min(100%, 180px); margin-bottom: 20px; }
         .book-meta { color: var(--muted); text-align: center; }
         .book-meta h2 { color: var(--text); }
         .book-summary { margin-top: 16px; white-space: pre-wrap; }
@@ -75,14 +60,18 @@
     <h1>내 서재 도서 상세</h1>
     <div class="detail-layout">
         <section class="detail-card" aria-labelledby="book-title">
-            <% if (cover == null) { %>
-                <div class="book-cover">표지 없음</div>
-            <% } else { %>
-                <img class="book-cover" src="<%= escapeHtml(cover) %>" alt="" referrerpolicy="no-referrer">
-            <% } %>
+            <booklog:shelfCover book="<%= book %>" contextPath="<%= request.getContextPath() %>" />
             <div class="book-meta">
                 <h2 id="book-title"><%= escapeHtml(book.title()) %></h2>
+                <% if (book.author() != null && !book.author().isBlank()) { %>
                 <p><%= escapeHtml(book.author()) %><%= book.publisher() == null ? "" : " · " + escapeHtml(book.publisher()) %></p>
+                <% } %>
+                <% if (book.yes24ItemId() != null) { %>
+                <p>도서 정보 제공 · <a href="https://www.yes24.com/product/goods/<%= escapeHtml(book.yes24ItemId()) %>">예스24</a></p>
+                <a href="${pageContext.request.contextPath}/publicBook.do?itemId=<%= escapeHtml(book.yes24ItemId()) %>">공개 도서 보기</a>
+                <% } else { %>
+                <a href="${pageContext.request.contextPath}/registeredBook.do?bookId=<%= book.bookId() %>">공개 도서 보기</a>
+                <% } %>
             </div>
             <% if (detail.summary() != null && !detail.summary().isBlank()) { %>
                 <p class="book-summary"><%= escapeHtml(detail.summary()) %></p>
