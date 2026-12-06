@@ -4,6 +4,10 @@ import static java.util.Map.entry;
 
 import java.util.Map;
 
+import booklog.book.dao.BookRequestDAO;
+import booklog.book.service.Yes24Client;
+import booklog.controller.BookRequestController;
+import booklog.controller.BookSearchController;
 import booklog.controller.BookshelfController;
 import booklog.controller.Controller;
 import booklog.controller.LoginController;
@@ -29,7 +33,11 @@ public class HandlerMapping {
         AuthTokenService authTokens = new AuthTokenService(new AuthTokenDAO());
         MemberAuthentication authentication = new MemberAuthentication(authTokens);
         LoginController login = new LoginController(memberService, authTokens, authentication);
-        BookshelfController bookshelf = new BookshelfController(new BookshelfService(new BookshelfDAO()), authentication);
+        Yes24Client yes24 = new Yes24Client();
+        BookshelfService bookshelfService = new BookshelfService(new BookshelfDAO(), yes24);
+        BookshelfController bookshelf = new BookshelfController(bookshelfService, authentication);
+        BookSearchController bookSearch = new BookSearchController(yes24, authentication, bookshelfService);
+        BookRequestController bookRequest = new BookRequestController(new BookRequestDAO(), authentication, bookshelfService);
         MemberProfileController profile = new MemberProfileController(memberService, authentication);
         MemberWithdrawalController withdrawal = new MemberWithdrawalController(memberService, authentication);
         SuspendedWithdrawalController suspendedWithdrawal =
@@ -38,6 +46,14 @@ public class HandlerMapping {
                 entry("/login.do", login),
                 entry("/loginSuccess.do", login::showSuccess),
                 entry("/myLibrary.do", bookshelf),
+                entry("/bookSearch.do", bookSearch),
+                entry("/publicBook.do", bookSearch::detail),
+                entry("/publicBookCover.do", bookRequest::publicCover),
+                entry("/bookRequest.do", bookRequest::showForm),
+                entry("/bookRequestCover.do", bookRequest::cover),
+                entry("/myBookRequests.do", bookRequest::list),
+                entry("/approvedRequestBook.do", bookRequest::approvedBook),
+                entry("/registeredBook.do", bookRequest::registeredBook),
                 entry("/myLibraryDetail.do", bookshelf::detail),
                 entry("/myLibraryDelete.do", bookshelf::confirmDelete),
                 entry("/readingRoundEdit.do", bookshelf::editRound),
@@ -54,6 +70,9 @@ public class HandlerMapping {
                 entry("/loginProcess.do", login::login),
                 entry("/logout.do", login::logout),
                 entry("/myLibraryAdd.do", bookshelf::add),
+                entry("/yes24ShelfAdd.do", bookSearch::addYes24Book),
+                entry("/bookRequestCreate.do", bookRequest::submit),
+                entry("/registeredBookShelfAdd.do", bookRequest::addRegisteredBook),
                 entry("/myLibraryDeleteProcess.do", bookshelf::delete),
                 entry("/readingRoundUpdate.do", bookshelf::updateRound),
                 entry("/readingRoundCreate.do", bookshelf::createRound),

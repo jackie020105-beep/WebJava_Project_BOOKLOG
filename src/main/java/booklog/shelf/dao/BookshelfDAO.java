@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 import booklog.book.vo.Book;
 import booklog.member.vo.MemberSession;
@@ -17,7 +18,8 @@ public class BookshelfDAO {
     public List<ShelfEntry> findShelf(Connection connection, long memberId, boolean byAuthor,
                                       String keyword, String status) throws SQLException {
         String sql = """
-                SELECT S.SHELF_ID, B.BOOK_ID, B.TITLE, B.AUTHOR, B.PUBLISHER, B.COVER_URL,
+                SELECT S.SHELF_ID, B.BOOK_ID, B.TITLE, B.AUTHOR, B.PUBLISHER, B.COVER_URL, B.COVER_FILE_ID,
+                       CASE WHEN B.SOURCE_CODE = 'YES24' THEN B.YES24_PRODUCT_ID END AS YES24_ITEM_ID,
                        R.ROUND_NO, R.READ_STATUS
                 FROM T_SHELF S
                 JOIN T_BOOK B ON B.BOOK_ID = S.BOOK_ID
@@ -27,7 +29,8 @@ public class BookshelfDAO {
                     FROM T_READING_ROUND
                 ) R ON R.SHELF_ID = S.SHELF_ID AND R.ROUND_RANK = 1
                 WHERE S.MEMBER_ID = ?
-                  AND (? IS NULL OR INSTR(LOWER(CASE WHEN ? = 'AUTHOR' THEN B.AUTHOR ELSE B.TITLE END),
+                  AND (? IS NULL OR B.SOURCE_CODE = 'YES24'
+                       OR INSTR(LOWER(CASE WHEN ? = 'AUTHOR' THEN B.AUTHOR ELSE B.TITLE END),
                                           LOWER(?)) > 0)
                   AND (? IS NULL OR R.READ_STATUS = ?)
                 ORDER BY COALESCE(S.LAST_EDITED_AT, R.CREATED_AT, S.ADDED_AT) DESC, S.SHELF_ID DESC
@@ -63,7 +66,8 @@ public class BookshelfDAO {
     public Optional<ShelfDetail> findDetail(Connection connection, long memberId, long shelfId)
             throws SQLException {
         String sql = """
-                SELECT B.BOOK_ID, B.TITLE, B.AUTHOR, B.PUBLISHER, B.COVER_URL, B.SUMMARY,
+                SELECT B.BOOK_ID, B.TITLE, B.AUTHOR, B.PUBLISHER, B.COVER_URL, B.COVER_FILE_ID, B.SUMMARY,
+                       CASE WHEN B.SOURCE_CODE = 'YES24' THEN B.YES24_PRODUCT_ID END AS YES24_ITEM_ID,
                        R.ROUND_ID, R.ROUND_NO, R.READ_STATUS, R.STARTED_ON, R.FINISHED_ON
                 FROM T_SHELF S
                 JOIN T_BOOK B ON B.BOOK_ID = S.BOOK_ID
@@ -101,9 +105,10 @@ public class BookshelfDAO {
 
     public List<Book> findAvailableBooks(Connection connection, long memberId) throws SQLException {
         String sql = """
-                SELECT B.BOOK_ID, B.TITLE, B.AUTHOR, B.PUBLISHER, B.COVER_URL
+                SELECT B.BOOK_ID, B.TITLE, B.AUTHOR, B.PUBLISHER, B.COVER_URL, B.COVER_FILE_ID,
+                       NULL AS YES24_ITEM_ID
                 FROM T_BOOK B
-                WHERE NOT EXISTS (
+                WHERE B.SOURCE_CODE <> 'YES24' AND NOT EXISTS (
                     SELECT 1 FROM T_SHELF S
                     WHERE S.MEMBER_ID = ? AND S.BOOK_ID = B.BOOK_ID
                 )
@@ -144,6 +149,56 @@ public class BookshelfDAO {
             try (var rows = statement.executeQuery()) {
                 return rows.next();
             }
+        }
+    }
+
+    public OptionalLong findYes24Book(Connection connection, String itemId, String isbn13)
+            throws SQLException {
+        String sql = """
+                SELECT BOOK_ID
+                FROM T_BOOK
+                WHERE YES24_PRODUCT_ID = ? OR ISBN13 = ?
+                ORDER BY CASE WHEN YES24_PRODUCT_ID = ? THEN 0 ELSE 1 END
+                FETCH FIRST 1 ROW ONLY
+                """;
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setString(1, itemId);
+            statement.setString(2, isbn13);
+            statement.setString(3, itemId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next() ? OptionalLong.of(rows.getLong("BOOK_ID")) : OptionalLong.empty();
+            }
+        }
+    }
+
+    public long resolveYes24Book(Connection connection, String itemId, String isbn13) throws SQLException {
+        OptionalLong existing = findYes24Book(connection, itemId, isbn13);
+        if (existing.isPresent()) {
+            return existing.getAsLong();
+        }
+
+        String sql = """
+                INSERT INTO T_BOOK (SOURCE_CODE, YES24_PRODUCT_ID, ISBN13)
+                VALUES ('YES24', ?, ?)
+                """;
+        try (var statement = connection.prepareStatement(sql, new String[] {"BOOK_ID"})) {
+            statement.setString(1, itemId);
+            statement.setString(2, isbn13);
+            statement.executeUpdate();
+            try (var keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getLong(1);
+                }
+            }
+            throw new SQLException("The YES24 book insert did not return BOOK_ID.");
+        } catch (SQLException error) {
+            if (error.getErrorCode() == 1) {
+                OptionalLong concurrent = findYes24Book(connection, itemId, isbn13);
+                if (concurrent.isPresent()) {
+                    return concurrent.getAsLong();
+                }
+            }
+            throw error;
         }
     }
 
@@ -245,6 +300,7 @@ public class BookshelfDAO {
 
     private Book readBook(ResultSet rows) throws SQLException {
         return new Book(rows.getLong("BOOK_ID"), rows.getString("TITLE"), rows.getString("AUTHOR"),
-                rows.getString("PUBLISHER"), rows.getString("COVER_URL"));
+                rows.getString("PUBLISHER"), rows.getString("COVER_URL"), rows.getString("YES24_ITEM_ID"),
+                rows.getObject("COVER_FILE_ID") != null);
     }
 }

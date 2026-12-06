@@ -5,11 +5,17 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 
+import booklog.book.service.Yes24Client;
+import booklog.book.service.Yes24Client.BookDetail;
+import booklog.book.service.Yes24Client.DetailResult;
+import booklog.book.service.Yes24Client.Status;
 import booklog.book.vo.Book;
 import booklog.member.vo.MemberSession;
 import booklog.shelf.dao.BookshelfDAO;
@@ -44,30 +50,119 @@ public class BookshelfService {
     }
 
     private final BookshelfDAO dao;
+    private final Yes24Client yes24;
 
     public BookshelfService(BookshelfDAO dao) {
+        this(dao, new Yes24Client());
+    }
+
+    public BookshelfService(BookshelfDAO dao, Yes24Client yes24) {
         this.dao = dao;
+        this.yes24 = yes24;
     }
 
     public ShelfPage load(long memberId, Search search) throws SQLException {
         String keyword = search.keyword().isEmpty() ? null : search.keyword();
         String status = search.status().isEmpty() ? null : search.status();
+        List<ShelfEntry> matches;
+        List<Book> available;
+        boolean empty;
         try (var connection = DbConnection.open()) {
-            List<ShelfEntry> matches = dao.findShelf(connection, memberId, search.byAuthor(), keyword, status);
-            boolean empty = matches.isEmpty()
+            matches = dao.findShelf(connection, memberId, search.byAuthor(), keyword, status);
+            empty = matches.isEmpty()
                     && ((keyword == null && status == null) || !dao.hasShelfBooks(connection, memberId));
-            return new ShelfPage(List.copyOf(matches), dao.findAvailableBooks(connection, memberId), empty);
+            available = dao.findAvailableBooks(connection, memberId);
         }
+
+        return new ShelfPage(resolveEntries(matches, search), available, empty);
+    }
+
+    private List<ShelfEntry> resolveEntries(List<ShelfEntry> matches, Search search) {
+        List<ShelfEntry> visible = new ArrayList<>();
+        boolean remoteAvailable = true;
+        String keyword = search.keyword().toLowerCase(Locale.ROOT);
+        for (ShelfEntry entry : matches) {
+            Book book = entry.book();
+            if (book.yes24ItemId() == null) {
+                visible.add(entry);
+                continue;
+            }
+
+            BookDetail detail;
+            if (remoteAvailable) {
+                DetailResult result = yes24.detail(book.yes24ItemId());
+                detail = result.book();
+                remoteAvailable = result.status() == Status.OK || result.status() == Status.NOT_FOUND;
+            } else {
+                detail = yes24.cachedDetail(book.yes24ItemId()).orElse(null);
+            }
+
+            Book display = displayBook(book, detail);
+            String field = search.byAuthor() ? display.author() : display.title();
+            if (keyword.isEmpty() || (detail != null && field.toLowerCase(Locale.ROOT).contains(keyword))) {
+                visible.add(new ShelfEntry(entry.shelfId(), display, entry.roundNo(), entry.readStatus()));
+            }
+        }
+        return List.copyOf(visible);
     }
 
     public Optional<ShelfDetail> loadDetail(long memberId, long shelfId) throws SQLException {
+        Optional<ShelfDetail> result;
         try (var connection = DbConnection.open()) {
-            return dao.findDetail(connection, memberId, shelfId);
+            result = dao.findDetail(connection, memberId, shelfId);
         }
+        return result.map(detail -> {
+            Book book = detail.book();
+            if (book.yes24ItemId() == null) {
+                return detail;
+            }
+            BookDetail remote = yes24.detail(book.yes24ItemId()).book();
+            return new ShelfDetail(detail.shelfId(), displayBook(book, remote),
+                    remote == null ? null : remote.introduction(), detail.rounds());
+        });
+    }
+
+    private static Book displayBook(Book stored, BookDetail detail) {
+        String itemId = stored.yes24ItemId();
+        if (detail == null) {
+            return new Book(stored.bookId(), "YES24 도서 #" + itemId, "", null, stored.coverUrl(), itemId,
+                    stored.hasLocalCover());
+        }
+        var remote = detail.book();
+        return new Book(stored.bookId(), remote.title(), remote.author(),
+                remote.publisher().isBlank() ? null : remote.publisher(),
+                remote.coverUrl().isBlank() ? stored.coverUrl() : remote.coverUrl(), itemId, stored.hasLocalCover());
     }
 
     public AddResult addBook(MemberSession member, long bookId) throws SQLException {
         return inTransaction(connection -> addBook(connection, member, bookId));
+    }
+
+    public boolean hasYes24Book(long memberId, String itemId, String isbn13) throws SQLException {
+        try (var connection = DbConnection.open()) {
+            OptionalLong bookId = dao.findYes24Book(connection, itemId, validIsbn13(isbn13));
+            return bookId.isPresent() && dao.isOnShelf(connection, memberId, bookId.getAsLong());
+        }
+    }
+
+    public AddResult addYes24Book(MemberSession member, String itemId, String isbn13) throws SQLException {
+        return inTransaction(connection -> addYes24Book(connection, member, itemId, isbn13));
+    }
+
+    AddResult addYes24Book(Connection connection, MemberSession member, String itemId, String isbn13)
+            throws SQLException {
+        if (!Yes24Client.validItemId(itemId)) {
+            return AddResult.BOOK_NOT_FOUND;
+        }
+        if (!dao.lockActiveMember(connection, member)) {
+            return AddResult.MEMBER_UNAVAILABLE;
+        }
+        long bookId = dao.resolveYes24Book(connection, itemId, validIsbn13(isbn13));
+        return addToShelf(connection, member, bookId);
+    }
+
+    private static String validIsbn13(String value) {
+        return value != null && value.matches("[0-9]{13}") ? value : null;
     }
 
     public DeleteResult deleteBook(MemberSession member, long shelfId) throws SQLException {
@@ -203,6 +298,11 @@ public class BookshelfService {
         if (!dao.bookExists(connection, bookId)) {
             return AddResult.BOOK_NOT_FOUND;
         }
+        return addToShelf(connection, member, bookId);
+    }
+
+    private AddResult addToShelf(Connection connection, MemberSession member, long bookId)
+            throws SQLException {
         if (dao.isOnShelf(connection, member.memberId(), bookId)) {
             return AddResult.ALREADY_ON_SHELF;
         }
