@@ -37,7 +37,7 @@
         <h1 id="delete-title">이 책을 서재에서 삭제할까요?</h1>
         <div class="notice">
             <strong><%= escapeHtml(detail.book().title()) %></strong>
-            내 서재에서 이 책을 삭제하면 이 책의 내 회독 기록도 모두 삭제돼요.
+            이 책의 내 회독·독후감·리뷰·별점 기록도 함께 삭제돼요. 공통 도서와 다른 회원의 기록은 유지돼요.
             공통 도서와 다른 회원의 기록은 유지돼요.
         </div>
         <p class="error" role="alert">${requestScope.shelfDeleteError}</p>

@@ -33,7 +33,7 @@
         .shelf-card form { margin-top: auto; padding-top: 8px; }
         .shelf-book-details { color: var(--muted); }
         .shelf-round { color: var(--primary); font-weight: 700; }
-        .shelf-search { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: end; gap: 12px; margin-top: 24px; }
+        .shelf-search { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: end; gap: 12px; margin-top: 24px; }
         .owned-books { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         @media (max-width: 850px) { .owned-books { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 640px) { .shelf-search { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -80,6 +80,16 @@
                 <option value="COMPLETED" <%= "COMPLETED".equals(search.status()) ? "selected" : "" %>>완독</option>
             </select>
         </div>
+        <div class="field">
+            <label for="shelf-rating">내 별점</label>
+            <select class="control" id="shelf-rating" name="rating">
+                <option value="">전체</option>
+                <% for (int score = 5; score >= 1; score--) { %>
+                <option value="<%= score %>" <%= Integer.toString(score).equals(search.rating()) ? "selected" : "" %>><%= score %>점</option>
+                <% } %>
+                <option value="UNRATED" <%= "UNRATED".equals(search.rating()) ? "selected" : "" %>>별점 미등록</option>
+            </select>
+        </div>
         <button class="button" type="submit">검색</button>
     </form>
     <% if (!loadFailed) { %>
@@ -106,6 +116,7 @@
                 <p class="shelf-book-details">도서 정보 제공 · <a href="https://www.yes24.com/product/goods/<%= escapeHtml(book.yes24ItemId()) %>">예스24</a></p>
                 <% } %>
                 <p class="shelf-round"><%= entry.roundNo() > 0 ? entry.roundNo() + "회독 · " : "" %><%= entry.statusLabel() %></p>
+                <p><%= entry.score() == null ? "별점 미등록" : "내 별점 " + entry.score() + "점" %></p>
             </li>
             <% } %>
         </ul>

@@ -20,6 +20,8 @@ import booklog.member.dao.MemberDAOImpl;
 import booklog.member.service.AuthTokenService;
 import booklog.member.service.MemberService;
 import booklog.member.service.MemberServiceImpl;
+import booklog.reading.ReadingContentController;
+import booklog.reading.ReadingContentDAO;
 import booklog.shelf.dao.BookshelfDAO;
 import booklog.shelf.service.BookshelfService;
 
@@ -34,10 +36,13 @@ public class HandlerMapping {
         MemberAuthentication authentication = new MemberAuthentication(authTokens);
         LoginController login = new LoginController(memberService, authTokens, authentication);
         Yes24Client yes24 = new Yes24Client();
-        BookshelfService bookshelfService = new BookshelfService(new BookshelfDAO(), yes24);
-        BookshelfController bookshelf = new BookshelfController(bookshelfService, authentication);
-        BookSearchController bookSearch = new BookSearchController(yes24, authentication, bookshelfService);
-        BookRequestController bookRequest = new BookRequestController(new BookRequestDAO(), authentication, bookshelfService);
+        BookshelfDAO shelves = new BookshelfDAO();
+        BookshelfService bookshelfService = new BookshelfService(shelves, yes24);
+        ReadingContentController reading = new ReadingContentController(new ReadingContentDAO(shelves), authentication);
+        BookshelfController bookshelf = new BookshelfController(bookshelfService, authentication, reading);
+        BookSearchController bookSearch = new BookSearchController(yes24, authentication, bookshelfService, reading);
+        BookRequestController bookRequest = new BookRequestController(new BookRequestDAO(), authentication,
+                bookshelfService, reading);
         MemberProfileController profile = new MemberProfileController(memberService, authentication);
         MemberWithdrawalController withdrawal = new MemberWithdrawalController(memberService, authentication);
         SuspendedWithdrawalController suspendedWithdrawal =
@@ -57,6 +62,11 @@ public class HandlerMapping {
                 entry("/myLibraryDetail.do", bookshelf::detail),
                 entry("/myLibraryDelete.do", bookshelf::confirmDelete),
                 entry("/readingRoundEdit.do", bookshelf::editRound),
+                entry("/readingNoteEdit.do", reading::noteForm),
+                entry("/myReadingNote.do", reading::ownNote),
+                entry("/publicReadingNote.do", reading::publicNote),
+                entry("/reviewEdit.do", reading::reviewForm),
+                entry("/readingDelete.do", reading::confirmDelete),
                 entry("/readingRoundStart.do", bookshelf::confirmStartRound),
                 entry("/adminMembers.do", login::showAdminMembers),
                 entry("/myProfile.do", profile),
@@ -75,6 +85,9 @@ public class HandlerMapping {
                 entry("/registeredBookShelfAdd.do", bookRequest::addRegisteredBook),
                 entry("/myLibraryDeleteProcess.do", bookshelf::delete),
                 entry("/readingRoundUpdate.do", bookshelf::updateRound),
+                entry("/readingNoteSave.do", reading::saveNote),
+                entry("/reviewSave.do", (request, response) -> reading.saveReview(request, response, bookshelf::detail)),
+                entry("/readingDeleteProcess.do", reading::delete),
                 entry("/readingRoundCreate.do", bookshelf::createRound),
                 entry("/myProfileUpdate.do", profile::update),
                 entry("/withdrawalProcess.do", withdrawal::withdraw),

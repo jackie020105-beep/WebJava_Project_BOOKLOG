@@ -16,11 +16,11 @@ import booklog.shelf.vo.ShelfEntry;
 
 public class BookshelfDAO {
     public List<ShelfEntry> findShelf(Connection connection, long memberId, boolean byAuthor,
-                                      String keyword, String status) throws SQLException {
+                                      String keyword, String status, String rating) throws SQLException {
         String sql = """
                 SELECT S.SHELF_ID, B.BOOK_ID, B.TITLE, B.AUTHOR, B.PUBLISHER, B.COVER_URL, B.COVER_FILE_ID,
                        CASE WHEN B.SOURCE_CODE = 'YES24' THEN B.YES24_PRODUCT_ID END AS YES24_ITEM_ID,
-                       R.ROUND_NO, R.READ_STATUS
+                       R.ROUND_NO, R.READ_STATUS, A.SCORE
                 FROM T_SHELF S
                 JOIN T_BOOK B ON B.BOOK_ID = S.BOOK_ID
                 LEFT JOIN (
@@ -28,11 +28,13 @@ public class BookshelfDAO {
                            ROW_NUMBER() OVER (PARTITION BY SHELF_ID ORDER BY ROUND_NO DESC) AS ROUND_RANK
                     FROM T_READING_ROUND
                 ) R ON R.SHELF_ID = S.SHELF_ID AND R.ROUND_RANK = 1
+                LEFT JOIN T_RATING A ON A.SHELF_ID = S.SHELF_ID
                 WHERE S.MEMBER_ID = ?
                   AND (? IS NULL OR B.SOURCE_CODE = 'YES24'
                        OR INSTR(LOWER(CASE WHEN ? = 'AUTHOR' THEN B.AUTHOR ELSE B.TITLE END),
                                           LOWER(?)) > 0)
                   AND (? IS NULL OR R.READ_STATUS = ?)
+                  AND (? IS NULL OR (? = 'UNRATED' AND A.SCORE IS NULL) OR TO_CHAR(A.SCORE) = ?)
                 ORDER BY COALESCE(S.LAST_EDITED_AT, R.CREATED_AT, S.ADDED_AT) DESC, S.SHELF_ID DESC
                 """;
         try (var statement = connection.prepareStatement(sql)) {
@@ -42,11 +44,14 @@ public class BookshelfDAO {
             statement.setString(4, keyword);
             statement.setString(5, status);
             statement.setString(6, status);
+            statement.setString(7, rating);
+            statement.setString(8, rating);
+            statement.setString(9, rating);
             try (var rows = statement.executeQuery()) {
                 List<ShelfEntry> shelf = new ArrayList<>();
                 while (rows.next()) {
                     shelf.add(new ShelfEntry(rows.getLong("SHELF_ID"), readBook(rows),
-                            rows.getInt("ROUND_NO"), rows.getString("READ_STATUS")));
+                            rows.getInt("ROUND_NO"), rows.getString("READ_STATUS"), rows.getObject("SCORE", Integer.class)));
                 }
                 return shelf;
             }

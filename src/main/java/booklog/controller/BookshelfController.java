@@ -8,6 +8,7 @@ import java.util.OptionalLong;
 
 import booklog.framework.MemberAuthentication;
 import booklog.member.vo.MemberSession;
+import booklog.reading.ReadingContentController;
 import booklog.shelf.service.BookshelfService;
 import booklog.shelf.service.BookshelfService.AddResult;
 import booklog.shelf.service.BookshelfService.DeleteResult;
@@ -26,10 +27,13 @@ public class BookshelfController implements Controller {
 
     private final BookshelfService service;
     private final MemberAuthentication authentication;
+    private final ReadingContentController reading;
 
-    public BookshelfController(BookshelfService service, MemberAuthentication authentication) {
+    public BookshelfController(BookshelfService service, MemberAuthentication authentication,
+                               ReadingContentController reading) {
         this.service = service;
         this.authentication = authentication;
+        this.reading = reading;
     }
 
     @Override
@@ -147,8 +151,10 @@ public class BookshelfController implements Controller {
 
         request.setAttribute("shelfDetail", detail);
         request.setAttribute("selectedRound", selected);
+        reading.exposeReview(request, memberId, shelfId);
         MemberAuthentication.exposeCsrf(request);
         if (selected != null) {
+            reading.exposeNotes(request, memberId, shelfId, selected.roundId());
             boolean anotherIncomplete = detail.rounds().stream().anyMatch(candidate ->
                     candidate.roundId() != selected.roundId() && !"COMPLETED".equals(candidate.readStatus()));
             request.setAttribute("anotherIncomplete", anotherIncomplete);
@@ -405,7 +411,7 @@ public class BookshelfController implements Controller {
             }
         }
         Search search = Search.from(request.getParameter("field"), request.getParameter("keyword"),
-                request.getParameter("status"));
+                request.getParameter("status"), request.getParameter("rating"));
         request.setAttribute("shelfSearch", search);
         try {
             var page = service.load(member.memberId(), search);

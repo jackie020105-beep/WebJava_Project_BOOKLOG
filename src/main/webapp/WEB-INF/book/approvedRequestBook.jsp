@@ -80,6 +80,7 @@
             <% } %>
         </div>
     </article>
+    <jsp:include page="/WEB-INF/reading/publicFeedback.jsp" />
 </main>
 </body>
 </html>

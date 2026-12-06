@@ -22,7 +22,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= escapeHtml(book.title()) %> | BOOKLOG</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/member.css?v=shelf-cover">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/member.css?v=reading-75">
     <script defer src="${pageContext.request.contextPath}/assets/js/shelf-cover.js"></script>
     <style>
         .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; margin-top: 24px; }
@@ -98,6 +98,10 @@
             <% } %>
         </section>
     </div>
+    <jsp:include page="/WEB-INF/reading/reviewForm.jsp" />
+    <% if (selected != null) { %>
+        <jsp:include page="/WEB-INF/reading/roundNotes.jsp" />
+    <% } %>
     <div class="shelf-delete">
         <a class="button button-danger" href="${pageContext.request.contextPath}/myLibraryDelete.do?shelfId=<%= detail.shelfId() %><%= selected == null ? "" : "&amp;roundId=" + selected.roundId() %>">서재 삭제</a>
     </div>
