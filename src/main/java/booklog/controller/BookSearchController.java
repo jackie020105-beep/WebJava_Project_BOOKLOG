@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import booklog.book.service.Yes24Client;
 import booklog.framework.MemberAuthentication;
 import booklog.member.vo.MemberSession;
+import booklog.quote.QuoteController;
 import booklog.reading.ReadingContentController;
 import booklog.shelf.service.BookshelfService;
 import booklog.shelf.service.BookshelfService.AddResult;
@@ -27,13 +28,15 @@ public final class BookSearchController implements Controller {
     private final MemberAuthentication authentication;
     private final BookshelfService bookshelf;
     private final ReadingContentController reading;
+    private final QuoteController quotes;
 
     public BookSearchController(Yes24Client yes24, MemberAuthentication authentication, BookshelfService bookshelf,
-                                ReadingContentController reading) {
+                                ReadingContentController reading, QuoteController quotes) {
         this.yes24 = yes24;
         this.authentication = authentication;
         this.bookshelf = bookshelf;
         this.reading = reading;
+        this.quotes = quotes;
     }
 
     @Override
@@ -91,11 +94,14 @@ public final class BookSearchController implements Controller {
                 var bookId = bookshelf.findYes24Book(itemId, result.book().isbn13());
                 if (bookId.isPresent()) {
                     var content = reading.exposePublic(request, member.memberId(), bookId.getAsLong());
+                    quotes.exposeBook(request, member.memberId(), bookId.getAsLong(),
+                            content == null ? null : content.shelfId(), "/publicBook.do?itemId=" + itemId);
                     request.setAttribute("alreadyOnShelf", content == null
                             ? bookshelf.hasYes24Book(member.memberId(), itemId, result.book().isbn13())
                             : content.shelfId() != null);
                 } else {
                     reading.exposeEmptyPublic(request);
+                    quotes.exposeBook(request, member.memberId(), null, null, "/publicBook.do?itemId=" + itemId);
                 }
             } catch (SQLException error) {
                 logDatabaseError(request, error);

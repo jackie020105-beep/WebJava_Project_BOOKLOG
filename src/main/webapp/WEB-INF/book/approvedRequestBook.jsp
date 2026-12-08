@@ -81,6 +81,9 @@
         </div>
     </article>
     <jsp:include page="/WEB-INF/reading/publicFeedback.jsp" />
+    <% if (Boolean.TRUE.equals(request.getAttribute("quotesForBook"))) { %>
+    <jsp:include page="/WEB-INF/quote/cards.jsp" />
+    <% } %>
 </main>
 </body>
 </html>
