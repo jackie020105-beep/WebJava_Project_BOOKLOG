@@ -20,6 +20,8 @@ import booklog.member.dao.MemberDAOImpl;
 import booklog.member.service.AuthTokenService;
 import booklog.member.service.MemberService;
 import booklog.member.service.MemberServiceImpl;
+import booklog.quote.QuoteController;
+import booklog.quote.QuoteDAO;
 import booklog.reading.ReadingContentController;
 import booklog.reading.ReadingContentDAO;
 import booklog.shelf.dao.BookshelfDAO;
@@ -40,9 +42,10 @@ public class HandlerMapping {
         BookshelfService bookshelfService = new BookshelfService(shelves, yes24);
         ReadingContentController reading = new ReadingContentController(new ReadingContentDAO(shelves), authentication);
         BookshelfController bookshelf = new BookshelfController(bookshelfService, authentication, reading);
-        BookSearchController bookSearch = new BookSearchController(yes24, authentication, bookshelfService, reading);
+        QuoteController quotes = new QuoteController(new QuoteDAO(shelves), authentication, yes24);
+        BookSearchController bookSearch = new BookSearchController(yes24, authentication, bookshelfService, reading, quotes);
         BookRequestController bookRequest = new BookRequestController(new BookRequestDAO(), authentication,
-                bookshelfService, reading);
+                bookshelfService, reading, quotes);
         MemberProfileController profile = new MemberProfileController(memberService, authentication);
         MemberWithdrawalController withdrawal = new MemberWithdrawalController(memberService, authentication);
         SuspendedWithdrawalController suspendedWithdrawal =
@@ -66,6 +69,11 @@ public class HandlerMapping {
                 entry("/myReadingNote.do", reading::ownNote),
                 entry("/publicReadingNote.do", reading::publicNote),
                 entry("/reviewEdit.do", reading::reviewForm),
+                entry("/quotes.do", quotes::list),
+                entry("/savedQuotes.do", quotes::saved),
+                entry("/quoteRanking.do", quotes::ranking),
+                entry("/quoteEdit.do", quotes::form),
+                entry("/quoteDelete.do", quotes::confirmDelete),
                 entry("/readingDelete.do", reading::confirmDelete),
                 entry("/readingRoundStart.do", bookshelf::confirmStartRound),
                 entry("/adminMembers.do", login::showAdminMembers),
@@ -88,6 +96,10 @@ public class HandlerMapping {
                 entry("/readingNoteSave.do", reading::saveNote),
                 entry("/reviewSave.do", (request, response) -> reading.saveReview(request, response, bookshelf::detail)),
                 entry("/readingDeleteProcess.do", reading::delete),
+                entry("/quoteSave.do", quotes::save),
+                entry("/quoteDeleteProcess.do", quotes::delete),
+                entry("/quoteReaction.do", quotes::reaction),
+                entry("/quoteOpen.do", quotes::open),
                 entry("/readingRoundCreate.do", bookshelf::createRound),
                 entry("/myProfileUpdate.do", profile::update),
                 entry("/withdrawalProcess.do", withdrawal::withdraw),

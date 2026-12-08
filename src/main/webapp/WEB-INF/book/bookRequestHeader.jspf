@@ -6,6 +6,8 @@
             <a href="${pageContext.request.contextPath}/myLibrary.do">내 서재</a>
             <a href="${pageContext.request.contextPath}/bookSearch.do">도서 찾기</a>
             <a href="${pageContext.request.contextPath}/myBookRequests.do">내 도서 등록 요청</a>
+            <a href="${pageContext.request.contextPath}/quotes.do">글귀</a>
+            <a href="${pageContext.request.contextPath}/savedQuotes.do">저장한 글귀</a>
             <a href="${pageContext.request.contextPath}/myProfile.do">내 정보</a>
             <form method="post" action="${pageContext.request.contextPath}/logout.do">
                 <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">

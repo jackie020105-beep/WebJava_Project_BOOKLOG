@@ -1,6 +1,6 @@
 # BOOKLOG - 개인 독서 기록 웹서비스
 
-내 서재에 책을 담고 회독별 독서 상태와 날짜를 기록하는 웹서비스입니다. 회원가입·로그인, 내 정보 조회·수정·탈퇴, 서재 검색·필터, 회독 관리, YES24 도서 검색과 공개 상세, 도서 등록 요청 및 처리 상태 조회, 회독별 독후감과 공개 리뷰·별점 관리를 지원합니다.
+내 서재에 책을 담고 회독별 독서 상태와 날짜를 기록하는 웹서비스입니다. 회원가입·로그인, 내 정보 조회·수정·탈퇴, 서재 검색·필터, 회독 관리, YES24 도서 검색과 공개 상세, 도서 등록 요청 및 처리 상태 조회, 회독별 독후감, 공개 리뷰·별점, 글귀 작성과 좋아요·저장·순위 조회를 지원합니다.
 
 ## 개발 환경과 로컬 실행
 
@@ -29,6 +29,9 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 | 관리자 등록 도서 상세 | `http://localhost:8080/BOOKLOG/registeredBook.do?bookId={공통도서번호}` | 승인된 도서 또는 내 서재 상세의 공개 도서 보기에서 이동 |
 | 없는 책 등록 요청 | [http://localhost:8080/BOOKLOG/bookRequest.do](http://localhost:8080/BOOKLOG/bookRequest.do) | 일반 회원 로그인 |
 | 내 도서 등록 요청 | [http://localhost:8080/BOOKLOG/myBookRequests.do](http://localhost:8080/BOOKLOG/myBookRequests.do) | 일반 회원 로그인 · 본인 요청 조회 |
+| 글귀 | [http://localhost:8080/BOOKLOG/quotes.do](http://localhost:8080/BOOKLOG/quotes.do) | 일반 회원 로그인 · 전체 글귀와 내가 쓴 글귀 |
+| 저장한 글귀 | [http://localhost:8080/BOOKLOG/savedQuotes.do](http://localhost:8080/BOOKLOG/savedQuotes.do) | 일반 회원 로그인 · 본인 저장 목록 |
+| 글귀 순위 | [http://localhost:8080/BOOKLOG/quoteRanking.do](http://localhost:8080/BOOKLOG/quoteRanking.do) | 일반 회원 로그인 · 오늘 조회수·좋아요, 최근 1시간 급상승 |
 | 내 정보 | [http://localhost:8080/BOOKLOG/myProfile.do](http://localhost:8080/BOOKLOG/myProfile.do) | 일반 회원 로그인 |
 | 내 정보 수정 | [http://localhost:8080/BOOKLOG/myProfileEdit.do](http://localhost:8080/BOOKLOG/myProfileEdit.do) | 일반 회원 로그인 |
 | 일반 회원 탈퇴 확인 | [http://localhost:8080/BOOKLOG/withdrawal.do](http://localhost:8080/BOOKLOG/withdrawal.do) | 일반 회원 로그인 후 내 정보에서 진입 |
@@ -45,6 +48,7 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 6. 도서 찾기에서 YES24 검색 결과와 공개 상세를 연 뒤 서재에 담습니다. 같은 책을 다시 담아도 서재 항목과 회독이 늘지 않는지 확인합니다.
 7. 없는 책 등록 요청에 JPG 또는 PNG 표지 한 장을 첨부하고, 내 도서 등록 요청에 대기 상태와 첨부 링크가 표시되는지 확인합니다. 표지 첨부는 선택이며 최대 5MB입니다.
 8. 내 서재의 도서 상세에서 날짜별 독후감을 작성합니다. 회독을 완독으로 저장한 뒤 최종 독후감 화면에서 해당 회독의 날짜별 글을 확인합니다. 같은 도서 상세에서 리뷰와 별점을 저장하고 공개 도서에 반영되는지 확인합니다.
+9. 내 서재 상세에서 글귀를 작성한 뒤 공개 도서 상세와 글귀 목록에서 확인합니다. 다른 일반 회원으로 좋아요와 저장을 각각 눌러 상태가 독립적으로 유지되는지 확인합니다. 순위는 한국시간 기준 10분마다 갱신됩니다.
 
 ## Oracle 데이터베이스 준비
 
@@ -78,6 +82,10 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 
 2단계 적용을 마친 뒤 `BOOKLOG` 계정에서 [05-reviews-ratings.sql](db/oracle/05-reviews-ratings.sql)을 스크립트로 실행합니다. 설치 결과에서 `T_POST`와 `T_RATING`을 확인합니다.
 
+### 6. 글귀 반응 테이블 준비
+
+5단계 적용 후 `BOOKLOG` 계정으로 [06-quotes-reactions.sql](db/oracle/06-quotes-reactions.sql)을 실행합니다. 글귀 본문은 기존 `T_POST`에 저장합니다. 설치 결과에서 좋아요(`T_POST_LIKE`), 좋아요 순위 집계 이력(`T_QUOTE_LIKE_INTERVAL`), 개인 저장(`T_QUOTE_SAVE`), 클릭 조회(`T_POST_VIEW`) 테이블을 확인합니다.
+
 ## 프로젝트 구조
 
 ```text
@@ -92,6 +100,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 │   ├── book/                     # 도서 등록 요청 DAO, YES24 연동, 표지 저장, 도서 VO
 │   ├── shelf/                    # 서재·회독 DAO, Service, VO
 │   ├── reading/                  # 독후감·리뷰·별점 DAO와 화면 처리
+│   ├── quote/                    # 글귀·사용자 반응 DAO와 화면 처리
 │   └── util/                     # Oracle 연결과 비밀번호 해시
 ├── src/main/webapp/
 │   ├── assets/                   # CSS, JavaScript
@@ -101,6 +110,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 │   │   ├── member/               # 회원가입, 내 정보, 탈퇴 JSP
 │   │   ├── shelf/                # 서재·회독 JSP
 │   │   ├── reading/              # 독후감·리뷰·별점 JSP
+│   │   ├── quote/                # 글귀 목록·순위·등록·삭제 JSP
 │   │   ├── tags/                 # 공통 JSP 태그
 │   │   └── web.xml                # 웹 애플리케이션 설정
 │   └── index.jsp
@@ -142,6 +152,6 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | 7.3 | [구현] 내 서재 및 회독 관리 | 서재 검색·상태 필터·최근 편집순, 도서 담기·삭제, 상세에서 회독 상태·날짜 수정, 새 회독 시작, 탈퇴 시 서재·회독 정리 | [서재 컨트롤러](src/main/java/booklog/controller/BookshelfController.java) · [서재 DAO·Service·VO](src/main/java/booklog/shelf) · [공통 도서 VO](src/main/java/booklog/book/vo/Book.java) · [서재 JSP](src/main/webapp/WEB-INF/shelf) · [Oracle 스키마 SQL](db/oracle/02-schema.sql) · [PR #12 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/12/files) | `feature/bookshelf-reading` | 완료 · `main` 병합 | [#10](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/10) |
 | 7.4 | [구현] 도서 검색 및 등록 요청 | YES24 검색·공개 상세·서재 담기, 없는 책 등록 요청·표지 첨부, 요청 상태 조회·보완 재요청 | [도서 DAO·Service·VO](src/main/java/booklog/book) · [도서 검색 컨트롤러](src/main/java/booklog/controller/BookSearchController.java) · [등록 요청 컨트롤러](src/main/java/booklog/controller/BookRequestController.java) · [도서 JSP](src/main/webapp/WEB-INF/book) · [Oracle 갱신 SQL](db/oracle/04-book-search-request.sql) · [PR #14 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/14/files) | `feature/book-search-request` | 완료 · `main` 병합 | [#13](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/13) |
 | 7.5 | [구현] 독후감·리뷰·별점 관리 | 회독별 날짜별·최종 독후감, 내 서재 상세에서 리뷰·별점 편집 | [독후감·리뷰 소스](src/main/java/booklog/reading) · [Oracle SQL](db/oracle/05-reviews-ratings.sql) · [PR #16 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/16/files) | `feature/reviews-ratings` | 완료 · `main` 병합 | [#15](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/15) |
-| 7.6 | [구현] 글귀 및 사용자 반응 | 글귀 작성·저장, 좋아요, 글귀 순위 조회 | - | `feature/quotes-reactions` | 예정 | - |
+| 7.6 | [구현] 글귀 및 사용자 반응 | 도서별 글귀 작성·수정·삭제, 개인 저장·좋아요, 오늘 조회수·좋아요 및 급상승 순위 | [글귀 컨트롤러·DAO](src/main/java/booklog/quote) · [글귀 화면](src/main/webapp/WEB-INF/quote) · [Oracle SQL](db/oracle/06-quotes-reactions.sql) | `feature/quotes-reactions` | 완료 · `main` 병합 | [#17](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/17) |
 | 7.7 | [구현] 관리자 회원·도서 관리 | 회원 조회·관리, 도서 등록 요청 검토, 공통 도서 수정 | - | `feature/admin-members-books` | 예정 | - |
 | 7.8 | [구현] 신고 처리 및 추천 글귀 관리 | 신고 접수·처리, 경고·제재 이력, 추천 글귀 선정 | - | `feature/reports-featured-quotes` | 예정 | - |
