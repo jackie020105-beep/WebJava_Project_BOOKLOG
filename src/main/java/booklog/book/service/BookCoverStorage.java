@@ -4,9 +4,13 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -117,12 +121,36 @@ public final class BookCoverStorage {
         return Files.newInputStream(pathFor(storageKey));
     }
 
+    public static void deleteIfExists(String storageKey) throws IOException {
+        Files.deleteIfExists(pathFor(storageKey));
+    }
+
+    public static List<String> olderStoredKeys(Instant cutoff) throws IOException {
+        if (!Files.exists(ROOT)) {
+            return List.of();
+        }
+        List<String> keys = new ArrayList<>();
+        try (var directory = Files.newDirectoryStream(ROOT)) {
+            for (Path path : directory) {
+                String key = path.getFileName().toString();
+                if (validStorageKey(key) && Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
+                        && Files.getLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS).toInstant().isBefore(cutoff)) {
+                    keys.add(key);
+                }
+            }
+        }
+        return List.copyOf(keys);
+    }
+
     private static Path pathFor(String storageKey) throws IOException {
-        if (storageKey == null
-                || !storageKey.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\\.(?:jpg|png)")) {
+        if (!validStorageKey(storageKey)) {
             throw new IOException("Invalid cover storage key");
         }
         return ROOT.resolve(storageKey);
+    }
+
+    private static boolean validStorageKey(String key) {
+        return key != null && key.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\\.(?:jpg|png)");
     }
 
     private static IllegalArgumentException invalidCover() {

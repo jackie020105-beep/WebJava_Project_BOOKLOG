@@ -13,6 +13,14 @@ public record BookRequestInput(String title, String author, String publisher, St
     }
 
     public String validationMessage() {
+        String error = bibliographyValidationMessage();
+        if (error != null) {
+            return error;
+        }
+        return reason.isEmpty() ? "등록 요청 사유를 입력해 주세요." : null;
+    }
+
+    public String bibliographyValidationMessage() {
         if (title.isEmpty() || title.codePointCount(0, title.length()) > TITLE_LIMIT) {
             return "제목을 1~200자로 입력해 주세요.";
         }
@@ -24,9 +32,6 @@ public record BookRequestInput(String title, String author, String publisher, St
         }
         if (!isbn13.isEmpty() && !isbn13.matches("[0-9]{13}")) {
             return "ISBN은 숫자 13자리로 입력해 주세요.";
-        }
-        if (reason.isEmpty()) {
-            return "등록 요청 사유를 입력해 주세요.";
         }
         return null;
     }

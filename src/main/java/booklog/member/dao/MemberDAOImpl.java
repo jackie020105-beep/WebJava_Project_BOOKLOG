@@ -1,5 +1,6 @@
 package booklog.member.dao;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Optional;
 
@@ -155,14 +156,10 @@ public class MemberDAOImpl implements MemberDAO {
                   AND ROLE_CODE = 'MEMBER' AND ACCOUNT_STATUS = ?
                 FOR UPDATE
                 """;
-        String deleteTokens = "DELETE FROM T_AUTH_TOKEN WHERE MEMBER_ID = ?";
-        String deleteMember = "DELETE FROM T_MEMBER WHERE MEMBER_ID = ?";
 
         try (var connection = DbConnection.open()) {
             connection.setAutoCommit(false);
-            try (var lock = connection.prepareStatement(lockMember);
-                 var tokens = connection.prepareStatement(deleteTokens);
-                 var account = connection.prepareStatement(deleteMember)) {
+            try (var lock = connection.prepareStatement(lockMember)) {
                 lock.setLong(1, member.memberId());
                 lock.setString(2, member.loginId());
                 lock.setLong(3, member.authVersion());
@@ -177,10 +174,7 @@ public class MemberDAOImpl implements MemberDAO {
                     return false;
                 }
 
-                tokens.setLong(1, member.memberId());
-                tokens.executeUpdate();
-                account.setLong(1, member.memberId());
-                if (account.executeUpdate() != 1) {
+                if (!deleteLockedMember(connection, member.memberId())) {
                     connection.rollback();
                     return false;
                 }
@@ -195,6 +189,35 @@ public class MemberDAOImpl implements MemberDAO {
                 }
                 throw e;
             }
+        }
+    }
+
+    public static boolean deleteLockedMember(Connection connection, long memberId) throws SQLException {
+        try (var files = connection.prepareStatement("""
+                MERGE INTO T_FILE_CLEANUP Q
+                USING (
+                    SELECT DISTINCT F.STORAGE_KEY
+                    FROM T_BOOK_REQUEST R JOIN T_LOCAL_FILE F ON F.FILE_ID = R.COVER_FILE_ID
+                    WHERE R.REQUESTER_ID = ?
+                ) C ON (Q.STORAGE_KEY = C.STORAGE_KEY)
+                WHEN NOT MATCHED THEN INSERT (STORAGE_KEY) VALUES (C.STORAGE_KEY)
+                """);
+             var retain = connection.prepareStatement("""
+                     UPDATE T_MOD_ACTION
+                     SET WITHDRAWN_AT = SYSTIMESTAMP,
+                         RETAIN_UNTIL = SYSTIMESTAMP + INTERVAL '90' DAY
+                     WHERE SUBJECT_NO = ? AND WITHDRAWN_AT IS NULL
+                     """);
+             var tokens = connection.prepareStatement("DELETE FROM T_AUTH_TOKEN WHERE MEMBER_ID = ?");
+             var account = connection.prepareStatement("DELETE FROM T_MEMBER WHERE MEMBER_ID = ? AND ROLE_CODE = 'MEMBER'")) {
+            files.setLong(1, memberId);
+            files.executeUpdate();
+            retain.setLong(1, memberId);
+            retain.executeUpdate();
+            tokens.setLong(1, memberId);
+            tokens.executeUpdate();
+            account.setLong(1, memberId);
+            return account.executeUpdate() == 1;
         }
     }
 

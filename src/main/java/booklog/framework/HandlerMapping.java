@@ -4,6 +4,9 @@ import static java.util.Map.entry;
 
 import java.util.Map;
 
+import booklog.admin.AdminBooksController;
+import booklog.admin.AdminMembersController;
+import booklog.admin.AdminRequestsController;
 import booklog.book.dao.BookRequestDAO;
 import booklog.book.service.Yes24Client;
 import booklog.controller.BookRequestController;
@@ -50,6 +53,9 @@ public class HandlerMapping {
         MemberWithdrawalController withdrawal = new MemberWithdrawalController(memberService, authentication);
         SuspendedWithdrawalController suspendedWithdrawal =
                 new SuspendedWithdrawalController(memberService, authentication);
+        AdminMembersController adminMembers = new AdminMembersController(authentication);
+        AdminRequestsController adminRequests = new AdminRequestsController(authentication, shelves);
+        AdminBooksController adminBooks = new AdminBooksController(authentication);
         getMappings = Map.ofEntries(
                 entry("/login.do", login),
                 entry("/loginSuccess.do", login::showSuccess),
@@ -76,7 +82,14 @@ public class HandlerMapping {
                 entry("/quoteDelete.do", quotes::confirmDelete),
                 entry("/readingDelete.do", reading::confirmDelete),
                 entry("/readingRoundStart.do", bookshelf::confirmStartRound),
-                entry("/adminMembers.do", login::showAdminMembers),
+                entry("/adminMembers.do", adminMembers::list),
+                entry("/adminMember.do", adminMembers::detail),
+                entry("/adminMemberConfirm.do", adminMembers::confirm),
+                entry("/adminBookRequests.do", adminRequests::list),
+                entry("/adminBookRequest.do", adminRequests::detail),
+                entry("/adminBooks.do", adminBooks::list),
+                entry("/adminBookEdit.do", adminBooks::edit),
+                entry("/adminBookCover.do", adminBooks::cover),
                 entry("/myProfile.do", profile),
                 entry("/myProfileEdit.do", profile::showEdit),
                 entry("/withdrawal.do", withdrawal),
@@ -85,6 +98,9 @@ public class HandlerMapping {
                 entry("/signup.do", signup::showForm),
                 entry("/signupCheckId.do", signup::checkLoginId));
         postMappings = Map.ofEntries(
+                entry("/adminMemberChange.do", adminMembers::change),
+                entry("/adminBookRequestDecide.do", adminRequests::decide),
+                entry("/adminBookSave.do", adminBooks::save),
                 entry("/loginProcess.do", login::login),
                 entry("/logout.do", login::logout),
                 entry("/myLibraryAdd.do", bookshelf::add),
