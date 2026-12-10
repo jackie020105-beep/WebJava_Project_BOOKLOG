@@ -10,19 +10,42 @@ import booklog.util.DbConnection;
 public class AuthTokenDAO {
     public boolean insertRememberToken(byte[] tokenHash, MemberSession member, int lifetimeSeconds)
             throws SQLException {
-        String sql = """
-                INSERT INTO T_AUTH_TOKEN (TOKEN_HASH, MEMBER_ID, TOKEN_SCOPE, ISSUED_AT, EXPIRES_AT)
-                SELECT ?, MEMBER_ID, 'REMEMBER', SYSTIMESTAMP, SYSTIMESTAMP + NUMTODSINTERVAL(?, 'SECOND')
-                FROM T_MEMBER
-                WHERE MEMBER_ID = ? AND AUTH_VERSION = ? AND ACCOUNT_STATUS = 'ACTIVE'
+        String lockMember = """
+                SELECT MEMBER_ID FROM T_MEMBER
+                WHERE MEMBER_ID = ? AND AUTH_VERSION = ? AND ACCOUNT_STATUS = 'ACTIVE' AND ROLE_CODE = ?
+                FOR UPDATE
                 """;
-        try (var connection = DbConnection.open();
-             var statement = connection.prepareStatement(sql)) {
-            statement.setBytes(1, tokenHash);
-            statement.setInt(2, lifetimeSeconds);
-            statement.setLong(3, member.memberId());
-            statement.setLong(4, member.authVersion());
-            return statement.executeUpdate() == 1;
+        String insert = """
+                INSERT INTO T_AUTH_TOKEN (TOKEN_HASH, MEMBER_ID, TOKEN_SCOPE, ISSUED_AT, EXPIRES_AT)
+                VALUES (?, ?, 'REMEMBER', SYSTIMESTAMP, SYSTIMESTAMP + NUMTODSINTERVAL(?, 'SECOND'))
+                """;
+        try (var connection = DbConnection.open()) {
+            connection.setAutoCommit(false);
+            try (var lock = connection.prepareStatement(lockMember);
+                 var statement = connection.prepareStatement(insert)) {
+                lock.setLong(1, member.memberId());
+                lock.setLong(2, member.authVersion());
+                lock.setString(3, member.roleCode());
+                try (var row = lock.executeQuery()) {
+                    if (!row.next()) {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+                statement.setBytes(1, tokenHash);
+                statement.setLong(2, member.memberId());
+                statement.setInt(3, lifetimeSeconds);
+                boolean issued = statement.executeUpdate() == 1;
+                connection.commit();
+                return issued;
+            } catch (SQLException error) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    error.addSuppressed(rollbackError);
+                }
+                throw error;
+            }
         }
     }
 

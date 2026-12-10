@@ -100,6 +100,11 @@ public final class BookRequestDAO {
         try (var connection = DbConnection.open()) {
             connection.setAutoCommit(false);
             try {
+                // Withdrawal collects request covers while holding the same member row.
+                if (!lockRequester(connection, member)) {
+                    connection.rollback();
+                    return false;
+                }
                 Long coverId = cover == null ? null : insertCover(connection, cover);
                 try (var statement = connection.prepareStatement(sql); var reason = new StringReader(input.reason())) {
                     statement.setObject(1, priorRequestId, Types.BIGINT);
@@ -130,6 +135,21 @@ public final class BookRequestDAO {
                     error.addSuppressed(rollbackError);
                 }
                 throw error;
+            }
+        }
+    }
+
+    private static boolean lockRequester(Connection connection, MemberSession member) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT MEMBER_ID FROM T_MEMBER
+                WHERE MEMBER_ID = ? AND AUTH_VERSION = ?
+                  AND ROLE_CODE = 'MEMBER' AND ACCOUNT_STATUS = 'ACTIVE'
+                FOR UPDATE
+                """)) {
+            statement.setLong(1, member.memberId());
+            statement.setLong(2, member.authVersion());
+            try (var row = statement.executeQuery()) {
+                return row.next();
             }
         }
     }

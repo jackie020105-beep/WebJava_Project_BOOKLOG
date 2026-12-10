@@ -1,0 +1,15 @@
+<%@ page pageEncoding="UTF-8" %>
+<header class="site-header">
+    <div class="site-bar">
+        <a class="brand" href="${pageContext.request.contextPath}/adminMembers.do">BOOKLOG</a>
+        <nav class="site-nav" aria-label="관리자 메뉴">
+            <a href="${pageContext.request.contextPath}/adminMembers.do">회원 관리</a>
+            <a href="${pageContext.request.contextPath}/adminBookRequests.do">도서 등록 요청</a>
+            <a href="${pageContext.request.contextPath}/adminBooks.do">공통 도서 관리</a>
+            <form method="post" action="${pageContext.request.contextPath}/logout.do">
+                <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
+                <button class="nav-button" type="submit">로그아웃</button>
+            </form>
+        </nav>
+    </div>
+</header>

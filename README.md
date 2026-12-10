@@ -15,7 +15,7 @@
 6. **Servers**에서 Tomcat을 더블클릭하고 **Open launch configuration → Environment**에 `BOOKLOG_DB_PASSWORD`와 `BOOKLOG_YES24_API_KEY`를 추가합니다. 각각 Oracle `BOOKLOG` 계정 비밀번호와 YES24 API 키를 입력하고 Tomcat을 재시작합니다.
 7. `src/main/webapp/index.jsp`를 우클릭하고 **Run As → Run on Server**로 실행합니다.
 
-YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함되어 있습니다. 등록 요청 표지는 Tomcat을 실행하는 계정의 사용자 폴더 아래 `.booklog/covers/`에 저장됩니다. 요청 전용 표지의 회원 탈퇴 후 정리와 DB 오류로 남은 파일의 자동 정리·재시도는 후속 작업입니다.
+YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함되어 있습니다. 등록 요청 표지는 Tomcat을 실행하는 계정의 사용자 폴더 아래 `.booklog/covers/`에 저장됩니다. 공통 도서나 등록 요청에서 사용 중인 표지 파일은 유지됩니다. 연결이 끊긴 표지는 정리 대기에 등록하며 Tomcat이 파일 삭제를 재시도합니다.
 
 | 화면 | 주소 | 접속 조건 |
 | --- | --- | --- |
@@ -36,7 +36,9 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 | 내 정보 수정 | [http://localhost:8080/BOOKLOG/myProfileEdit.do](http://localhost:8080/BOOKLOG/myProfileEdit.do) | 일반 회원 로그인 |
 | 일반 회원 탈퇴 확인 | [http://localhost:8080/BOOKLOG/withdrawal.do](http://localhost:8080/BOOKLOG/withdrawal.do) | 일반 회원 로그인 후 내 정보에서 진입 |
 | 정지 회원 탈퇴 본인 확인 | [http://localhost:8080/BOOKLOG/suspendedWithdrawal.do](http://localhost:8080/BOOKLOG/suspendedWithdrawal.do) | 정지 회원 계정으로 본인 확인 |
-| 관리자 진입 화면 | [http://localhost:8080/BOOKLOG/adminMembers.do](http://localhost:8080/BOOKLOG/adminMembers.do) | 관리자 로그인 · 회원 목록 기능은 7.7 범위 |
+| 관리자 회원 관리 | [http://localhost:8080/BOOKLOG/adminMembers.do](http://localhost:8080/BOOKLOG/adminMembers.do) | 관리자 로그인 · 회원 검색·정지·해제·탈퇴 |
+| 관리자 도서 등록 요청 | [http://localhost:8080/BOOKLOG/adminBookRequests.do](http://localhost:8080/BOOKLOG/adminBookRequests.do) | 관리자 로그인 · 요청 승인·반려 |
+| 관리자 공통 도서 관리 | [http://localhost:8080/BOOKLOG/adminBooks.do](http://localhost:8080/BOOKLOG/adminBooks.do) | 관리자 로그인 · 관리자 등록 도서 정보·표지 수정 |
 
 ### 로컬 동작 확인
 
@@ -49,6 +51,7 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 7. 없는 책 등록 요청에 JPG 또는 PNG 표지 한 장을 첨부하고, 내 도서 등록 요청에 대기 상태와 첨부 링크가 표시되는지 확인합니다. 표지 첨부는 선택이며 최대 5MB입니다.
 8. 내 서재의 도서 상세에서 날짜별 독후감을 작성합니다. 회독을 완독으로 저장한 뒤 최종 독후감 화면에서 해당 회독의 날짜별 글을 확인합니다. 같은 도서 상세에서 리뷰와 별점을 저장하고 공개 도서에 반영되는지 확인합니다.
 9. 내 서재 상세에서 글귀를 작성한 뒤 공개 도서 상세와 글귀 목록에서 확인합니다. 다른 일반 회원으로 좋아요와 저장을 각각 눌러 상태가 독립적으로 유지되는지 확인합니다. 순위는 한국시간 기준 10분마다 갱신됩니다.
+10. 관리자 계정으로 회원 목록과 도서 등록 요청을 엽니다. 별도 일반 회원 계정의 정지·해제를 확인한 뒤, 테스트용 등록 요청을 승인하거나 반려해 회원 화면에 결과가 표시되는지 확인합니다. 승인하면 요청자 서재에 책과 1회독이 생성됩니다.
 
 ## Oracle 데이터베이스 준비
 
@@ -86,6 +89,10 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 
 5단계 적용 후 `BOOKLOG` 계정으로 [06-quotes-reactions.sql](db/oracle/06-quotes-reactions.sql)을 실행합니다. 글귀 본문은 기존 `T_POST`에 저장합니다. 설치 결과에서 좋아요(`T_POST_LIKE`), 좋아요 순위 집계 이력(`T_QUOTE_LIKE_INTERVAL`), 개인 저장(`T_QUOTE_SAVE`), 클릭 조회(`T_POST_VIEW`) 테이블을 확인합니다.
 
+### 7. 관리자 회원·도서 관리 준비
+
+6단계 적용 후 `BOOKLOG` 계정으로 [07-admin-members-books.sql](db/oracle/07-admin-members-books.sql)을 실행합니다. 회원 상태 변경과 관리자 탈퇴 처리 이력을 `T_MOD_ACTION`에 기록합니다. 도서 검토와 표지 정리는 4단계에서 설치한 테이블을 사용합니다.
+
 ## 프로젝트 구조
 
 ```text
@@ -101,6 +108,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 │   ├── shelf/                    # 서재·회독 DAO, Service, VO
 │   ├── reading/                  # 독후감·리뷰·별점 DAO와 화면 처리
 │   ├── quote/                    # 글귀·사용자 반응 DAO와 화면 처리
+│   ├── admin/                    # 관리자 회원·요청·공통 도서와 파일 정리
 │   └── util/                     # Oracle 연결과 비밀번호 해시
 ├── src/main/webapp/
 │   ├── assets/                   # CSS, JavaScript
@@ -111,6 +119,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 │   │   ├── shelf/                # 서재·회독 JSP
 │   │   ├── reading/              # 독후감·리뷰·별점 JSP
 │   │   ├── quote/                # 글귀 목록·순위·등록·삭제 JSP
+│   │   ├── admin/                # 관리자 회원·등록 요청·공통 도서 JSP
 │   │   ├── tags/                 # 공통 JSP 태그
 │   │   └── web.xml                # 웹 애플리케이션 설정
 │   └── index.jsp
@@ -153,5 +162,5 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | 7.4 | [구현] 도서 검색 및 등록 요청 | YES24 검색·공개 상세·서재 담기, 없는 책 등록 요청·표지 첨부, 요청 상태 조회·보완 재요청 | [도서 DAO·Service·VO](src/main/java/booklog/book) · [도서 검색 컨트롤러](src/main/java/booklog/controller/BookSearchController.java) · [등록 요청 컨트롤러](src/main/java/booklog/controller/BookRequestController.java) · [도서 JSP](src/main/webapp/WEB-INF/book) · [Oracle 갱신 SQL](db/oracle/04-book-search-request.sql) · [PR #14 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/14/files) | `feature/book-search-request` | 완료 · `main` 병합 | [#13](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/13) |
 | 7.5 | [구현] 독후감·리뷰·별점 관리 | 회독별 날짜별·최종 독후감, 내 서재 상세에서 리뷰·별점 편집 | [독후감·리뷰 소스](src/main/java/booklog/reading) · [Oracle SQL](db/oracle/05-reviews-ratings.sql) · [PR #16 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/16/files) | `feature/reviews-ratings` | 완료 · `main` 병합 | [#15](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/15) |
 | 7.6 | [구현] 글귀 및 사용자 반응 | 도서별 글귀 작성·수정·삭제, 개인 저장·좋아요, 오늘 조회수·좋아요 및 급상승 순위 | [글귀 컨트롤러·DAO](src/main/java/booklog/quote) · [글귀 화면](src/main/webapp/WEB-INF/quote) · [Oracle SQL](db/oracle/06-quotes-reactions.sql) · [PR #18 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/18/files) | `feature/quotes-reactions` | 완료 · `main` 병합 | [#17](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/17) |
-| 7.7 | [구현] 관리자 회원·도서 관리 | 회원 조회·관리, 도서 등록 요청 검토, 공통 도서 수정 | - | `feature/admin-members-books` | 예정 | - |
+| 7.7 | [구현] 관리자 회원·도서 관리 | 회원 검색·상세·정지·해제·탈퇴, 등록 요청 승인·반려, 공통 도서 정보·표지 수정 | [관리자 소스](src/main/java/booklog/admin) · [관리자 화면](src/main/webapp/WEB-INF/admin) · [Oracle SQL](db/oracle/07-admin-members-books.sql) | `feature/admin-members-books` | 진행 중 | [#19](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/19) |
 | 7.8 | [구현] 신고 처리 및 추천 글귀 관리 | 신고 접수·처리, 경고·제재 이력, 추천 글귀 선정 | - | `feature/reports-featured-quotes` | 예정 | - |

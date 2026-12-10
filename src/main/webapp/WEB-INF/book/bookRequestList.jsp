@@ -57,6 +57,9 @@
             <% } %>
             <a class="button button-secondary" href="${pageContext.request.contextPath}/bookRequest.do?priorRequestId=<%= row.id() %>">보완·재요청</a>
             <% } else if ("APPROVED".equals(row.status())) { %>
+            <% if (row.decisionReason() != null && !row.decisionReason().isBlank()) { %>
+            <p class="request-reason">승인 사유 · <%= escapeHtml(row.decisionReason()) %></p>
+            <% } %>
             <a class="button button-secondary" href="${pageContext.request.contextPath}/approvedRequestBook.do?requestId=<%= row.id() %>">등록된 책 보기</a>
             <% } %>
         </li>
