@@ -1,0 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
+<% if (Boolean.TRUE.equals(request.getAttribute("reportSubmitted"))) { %>
+<p class="intro" role="status">신고가 접수되었습니다.</p>
+<% } %>

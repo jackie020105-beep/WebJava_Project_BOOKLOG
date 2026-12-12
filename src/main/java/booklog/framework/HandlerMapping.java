@@ -5,8 +5,11 @@ import static java.util.Map.entry;
 import java.util.Map;
 
 import booklog.admin.AdminBooksController;
+import booklog.admin.AdminFeaturedQuotesController;
 import booklog.admin.AdminMembersController;
+import booklog.admin.AdminModerationHistoryController;
 import booklog.admin.AdminRequestsController;
+import booklog.admin.ReportController;
 import booklog.book.dao.BookRequestDAO;
 import booklog.book.service.Yes24Client;
 import booklog.controller.BookRequestController;
@@ -56,6 +59,9 @@ public class HandlerMapping {
         AdminMembersController adminMembers = new AdminMembersController(authentication);
         AdminRequestsController adminRequests = new AdminRequestsController(authentication, shelves);
         AdminBooksController adminBooks = new AdminBooksController(authentication);
+        ReportController reports = new ReportController(authentication, shelves);
+        AdminModerationHistoryController moderationHistory = new AdminModerationHistoryController(authentication);
+        AdminFeaturedQuotesController featured = new AdminFeaturedQuotesController(authentication);
         getMappings = Map.ofEntries(
                 entry("/login.do", login),
                 entry("/loginSuccess.do", login::showSuccess),
@@ -78,6 +84,8 @@ public class HandlerMapping {
                 entry("/quotes.do", quotes::list),
                 entry("/savedQuotes.do", quotes::saved),
                 entry("/quoteRanking.do", quotes::ranking),
+                entry("/featuredQuotes.do", quotes::featured),
+                entry("/report.do", reports::form),
                 entry("/quoteEdit.do", quotes::form),
                 entry("/quoteDelete.do", quotes::confirmDelete),
                 entry("/readingDelete.do", reading::confirmDelete),
@@ -90,6 +98,10 @@ public class HandlerMapping {
                 entry("/adminBooks.do", adminBooks::list),
                 entry("/adminBookEdit.do", adminBooks::edit),
                 entry("/adminBookCover.do", adminBooks::cover),
+                entry("/adminReports.do", reports::list),
+                entry("/adminReport.do", reports::detail),
+                entry("/adminModerationHistory.do", moderationHistory::list),
+                entry("/adminFeaturedQuotes.do", featured::list),
                 entry("/myProfile.do", profile),
                 entry("/myProfileEdit.do", profile::showEdit),
                 entry("/withdrawal.do", withdrawal),
@@ -98,6 +110,10 @@ public class HandlerMapping {
                 entry("/signup.do", signup::showForm),
                 entry("/signupCheckId.do", signup::checkLoginId));
         postMappings = Map.ofEntries(
+                entry("/reportSubmit.do", reports::submit),
+                entry("/adminReportProcess.do", reports::process),
+                entry("/adminFeaturedQuoteSelect.do", featured::select),
+                entry("/adminFeaturedQuoteCancel.do", featured::cancel),
                 entry("/adminMemberChange.do", adminMembers::change),
                 entry("/adminBookRequestDecide.do", adminRequests::decide),
                 entry("/adminBookSave.do", adminBooks::save),

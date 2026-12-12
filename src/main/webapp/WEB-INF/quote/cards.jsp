@@ -1,12 +1,16 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ page import="java.util.List,java.util.Map,booklog.quote.QuoteDAO.Quote" %>
+<%@ page import="java.net.URLEncoder,java.nio.charset.StandardCharsets" %>
 <%@ include file="../reading/readingUi.jspf" %>
 <%
     List<?> items = (List<?>) request.getAttribute("quoteItems");
     Map<?, ?> titles = (Map<?, ?>) request.getAttribute("quoteTitles");
     String back = (String) request.getAttribute("quoteReturn");
     String tab = (String) request.getAttribute("quotesTab");
-    String empty = "saved".equals(tab) ? "저장한 글귀가 없습니다."
+    Map<?, ?> featuredReasons = (Map<?, ?>) request.getAttribute("featuredReasons");
+    String reportReturn = back == null ? "" : "&amp;returnTo=" + URLEncoder.encode(back, StandardCharsets.UTF_8);
+    String empty = "featured".equals(tab) ? "이 날짜에 추천한 글귀가 없습니다."
+            : "saved".equals(tab) ? "저장한 글귀가 없습니다."
             : "mine".equals(tab) ? "작성한 글귀가 없습니다."
             : "trending".equals(request.getAttribute("rankingBy")) ? "급상승 글귀가 없습니다."
             : "rank".equals(tab) ? "해당 기간에 집계된 글귀가 없습니다." : "등록된 글귀가 없습니다.";
@@ -37,6 +41,9 @@
                 <button type="submit" class="nav-button reading-body" style="text-align:left;color:var(--text)"><%= text(quote.body()) %></button>
             </form>
             <p class="intro"><%= text(title) %> · <%= text(quote.author()) %><%= quote.pageNo() == null ? "" : " · " + quote.pageNo() + "쪽" %></p>
+            <% if (featuredReasons != null && featuredReasons.get(quote.id()) != null) { %>
+            <p class="reading-body"><strong>추천 이유</strong> <%= text((String) featuredReasons.get(quote.id())) %></p>
+            <% } %>
             <p class="intro">조회 <%= quote.views() %> · 좋아요 <%= quote.likes() %></p>
             <div class="actions">
             <% for (String kind : List.of("like", "save")) {
@@ -55,6 +62,8 @@
                 <a href="${pageContext.request.contextPath}<%= text(quote.bookPath()) %>">책 정보</a>
                 <% if (quote.own()) { %>
                 <a href="${pageContext.request.contextPath}/quoteEdit.do?postId=<%= quote.id() %>">수정</a>
+                <% } else { %>
+                <a href="${pageContext.request.contextPath}/report.do?postId=<%= quote.id() %><%= reportReturn %>">신고</a>
                 <% } %>
             </div>
         </article>

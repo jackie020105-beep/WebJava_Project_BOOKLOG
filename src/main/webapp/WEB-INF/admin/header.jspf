@@ -6,6 +6,8 @@
             <a href="${pageContext.request.contextPath}/adminMembers.do">회원 관리</a>
             <a href="${pageContext.request.contextPath}/adminBookRequests.do">도서 등록 요청</a>
             <a href="${pageContext.request.contextPath}/adminBooks.do">공통 도서 관리</a>
+            <a href="${pageContext.request.contextPath}/adminReports.do">신고 처리</a>
+            <a href="${pageContext.request.contextPath}/adminFeaturedQuotes.do">추천 글귀 관리</a>
             <form method="post" action="${pageContext.request.contextPath}/logout.do">
                 <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
                 <button class="nav-button" type="submit">로그아웃</button>

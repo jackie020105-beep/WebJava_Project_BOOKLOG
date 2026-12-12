@@ -32,12 +32,14 @@
     <jsp:include page="finalDailyNotes.jsp" />
     <% } %>
     <% } else { %>
+    <%@ include file="../moderation/submitted.jspf" %>
     <p><%= "DAILY".equals(shared.post().kind()) ? "날짜별 독후감" : "최종 독후감" %> ·
        <%= text(shared.post().author()) %> · <%= text(shared.post().created()) %></p>
     <p class="reading-body"><%= text(shared.post().body()) %></p>
     <a class="button button-secondary" href="${pageContext.request.contextPath}<%= text(shared.publicPath()) %>">
         <%= shared.bookTitle() == null ? "공개 도서 보기" : text(shared.bookTitle()) %>
     </a>
+    <a href="${pageContext.request.contextPath}/report.do?postId=<%= shared.post().id() %>">신고</a>
     <% } %>
 </main>
 </body>

@@ -5,7 +5,8 @@
     PublicContent content = (PublicContent) request.getAttribute("publicReadingContent");
 %>
 <% if (content != null) { %>
-<section style="margin-top: 24px">
+<section id="book-reviews" style="margin-top: 24px">
+    <%@ include file="../moderation/submitted.jspf" %>
     <h2>리뷰·별점</h2>
     <% var average = content.average(); %>
     <p>평균 별점 <%= average == null ? "미등록" : average.toPlainString() %>
@@ -30,6 +31,7 @@
     <article>
         <p><strong><%= text(post.author()) %></strong> · <%= text(post.created()) %></p>
         <p style="white-space: pre-wrap; overflow-wrap: anywhere"><%= text(post.body()) %></p>
+        <a href="${pageContext.request.contextPath}/report.do?postId=<%= post.id() %>">신고</a>
     </article>
     <% } %>
 </section>
