@@ -34,7 +34,7 @@ public final class ReadingContentDAO {
     public record Review(long shelfId, String body, Integer score) {}
     public record PublicPost(long id, String kind, String author, String body, String created) {}
     public record PublicRating(String nickname, int score) {}
-    public record PublicNote(PublicPost post, String bookTitle, String publicPath) {}
+    public record PublicNote(PublicPost post, String bookTitle, String publicPath, long views, long likes, boolean liked) {}
     public record PublicContent(Long shelfId, List<PublicRating> ratings, List<PublicPost> posts) {
         public BigDecimal average() {
             if (ratings.isEmpty()) {
@@ -271,26 +271,69 @@ public final class ReadingContentDAO {
         }
     }
 
-    public Optional<PublicNote> publicNote(long id) throws SQLException {
+    public Optional<PublicNote> publicNote(long id, long viewerId) throws SQLException {
         String sql = """
                 SELECT P.POST_ID, P.POST_KIND, CASE WHEN P.VISIBILITY = 'ANONYMOUS' THEN '익명'
                        ELSE M.NICKNAME END AS AUTHOR, P.BODY,
                        TO_CHAR(P.CREATED_AT AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD') AS CREATED_LABEL,
-                       B.BOOK_ID, B.TITLE, B.SOURCE_CODE, B.YES24_PRODUCT_ID
+                       B.BOOK_ID, COALESCE(B.TITLE, 'YES24 도서 #' || B.YES24_PRODUCT_ID) AS TITLE,
+                       B.SOURCE_CODE, B.YES24_PRODUCT_ID,
+                       (SELECT COUNT(*) FROM T_POST_VIEW V WHERE V.POST_ID = P.POST_ID) AS VIEW_COUNT,
+                       (SELECT COUNT(*) FROM T_POST_LIKE L WHERE L.POST_ID = P.POST_ID) AS LIKE_COUNT,
+                       CASE WHEN EXISTS (SELECT 1 FROM T_POST_LIKE L WHERE L.POST_ID = P.POST_ID
+                            AND L.MEMBER_ID = ?) THEN 1 ELSE 0 END AS LIKED
                 FROM T_POST P JOIN T_SHELF S ON S.SHELF_ID = P.SHELF_ID
                 JOIN T_MEMBER M ON M.MEMBER_ID = S.MEMBER_ID
                 JOIN T_BOOK B ON B.BOOK_ID = S.BOOK_ID
                 WHERE P.POST_ID = ? AND P.HIDDEN_FLAG = 'N'
                   AND P.VISIBILITY IN ('ANONYMOUS', 'NICKNAME') AND P.POST_KIND IN ('DAILY', 'FINAL')
                 """;
-        try (var connection = DbConnection.open(); var statement = bind(connection, sql, id);
+        try (var connection = DbConnection.open(); var statement = bind(connection, sql, viewerId, id);
              var rows = statement.executeQuery()) {
             if (!rows.next()) {
                 return Optional.empty();
             }
             var post = new PublicPost(id, rows.getString("POST_KIND"), rows.getString("AUTHOR"),
                     rows.getString("BODY"), rows.getString("CREATED_LABEL"));
-            return Optional.of(new PublicNote(post, rows.getString("TITLE"), publicBookPath(rows)));
+            return Optional.of(new PublicNote(post, rows.getString("TITLE"), publicBookPath(rows),
+                    rows.getLong("VIEW_COUNT"), rows.getLong("LIKE_COUNT"), rows.getInt("LIKED") == 1));
+        }
+    }
+
+    public void recordPublicView(MemberSession member, long id) throws SQLException {
+        write(member, connection -> {
+            lockPublicNote(connection, id);
+            change(connection, "INSERT INTO T_POST_VIEW(POST_ID) VALUES (?)", id);
+        });
+    }
+
+    public void setPublicNoteLike(MemberSession member, long id, boolean enabled) throws SQLException {
+        write(member, connection -> {
+            lockPublicNote(connection, id);
+            if (enabled) {
+                change(connection, """
+                        MERGE INTO T_POST_LIKE L USING (SELECT ? AS POST_ID, ? AS MEMBER_ID FROM DUAL) S
+                        ON (L.POST_ID = S.POST_ID AND L.MEMBER_ID = S.MEMBER_ID)
+                        WHEN NOT MATCHED THEN INSERT (POST_ID, MEMBER_ID) VALUES (S.POST_ID, S.MEMBER_ID)
+                        """, id, member.memberId());
+            } else {
+                change(connection, "DELETE FROM T_POST_LIKE WHERE POST_ID = ? AND MEMBER_ID = ?",
+                        id, member.memberId());
+            }
+        });
+    }
+
+    private static void lockPublicNote(Connection connection, long id) throws SQLException {
+        String sql = """
+                SELECT POST_ID FROM T_POST
+                WHERE POST_ID = ? AND POST_KIND IN ('DAILY', 'FINAL') AND HIDDEN_FLAG = 'N'
+                    AND VISIBILITY IN ('ANONYMOUS', 'NICKNAME')
+                FOR UPDATE
+                """;
+        try (var statement = bind(connection, sql, id); var result = statement.executeQuery()) {
+            if (!result.next()) {
+                throw new NotFound();
+            }
         }
     }
 

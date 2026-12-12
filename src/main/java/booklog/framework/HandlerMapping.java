@@ -8,6 +8,7 @@ import booklog.admin.AdminBooksController;
 import booklog.admin.AdminFeaturedQuotesController;
 import booklog.admin.AdminMembersController;
 import booklog.admin.AdminModerationHistoryController;
+import booklog.admin.AdminMonthlyReadingController;
 import booklog.admin.AdminRequestsController;
 import booklog.admin.ReportController;
 import booklog.book.dao.BookRequestDAO;
@@ -62,6 +63,7 @@ public class HandlerMapping {
         ReportController reports = new ReportController(authentication, shelves);
         AdminModerationHistoryController moderationHistory = new AdminModerationHistoryController(authentication);
         AdminFeaturedQuotesController featured = new AdminFeaturedQuotesController(authentication);
+        AdminMonthlyReadingController monthlyReading = new AdminMonthlyReadingController(authentication);
         getMappings = Map.ofEntries(
                 entry("/login.do", login),
                 entry("/loginSuccess.do", login::showSuccess),
@@ -80,6 +82,7 @@ public class HandlerMapping {
                 entry("/readingNoteEdit.do", reading::noteForm),
                 entry("/myReadingNote.do", reading::ownNote),
                 entry("/publicReadingNote.do", reading::publicNote),
+                entry("/publicReadingNotes.do", reading::publicReadingList),
                 entry("/reviewEdit.do", reading::reviewForm),
                 entry("/quotes.do", quotes::list),
                 entry("/savedQuotes.do", quotes::saved),
@@ -102,6 +105,7 @@ public class HandlerMapping {
                 entry("/adminReport.do", reports::detail),
                 entry("/adminModerationHistory.do", moderationHistory::list),
                 entry("/adminFeaturedQuotes.do", featured::list),
+                entry("/adminMonthlyReading.do", monthlyReading::list),
                 entry("/myProfile.do", profile),
                 entry("/myProfileEdit.do", profile::showEdit),
                 entry("/withdrawal.do", withdrawal),
@@ -110,6 +114,8 @@ public class HandlerMapping {
                 entry("/signup.do", signup::showForm),
                 entry("/signupCheckId.do", signup::checkLoginId));
         postMappings = Map.ofEntries(
+                entry("/publicReadingNoteLike.do", reading::publicNoteLike),
+                entry("/adminMonthlyReadingChange.do", monthlyReading::change),
                 entry("/reportSubmit.do", reports::submit),
                 entry("/adminReportProcess.do", reports::process),
                 entry("/adminFeaturedQuoteSelect.do", featured::select),
