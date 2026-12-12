@@ -26,6 +26,7 @@ public final class ReadingContentController {
     private static final String DELETE_VIEW = "/WEB-INF/reading/deleteConfirm.jsp";
 
     private final ReadingContentDAO dao;
+    private final PublicReadingListDAO publicNotes = new PublicReadingListDAO();
     private final MemberAuthentication authentication;
 
     public ReadingContentController(ReadingContentDAO dao, MemberAuthentication authentication) {
@@ -129,10 +130,47 @@ public final class ReadingContentController {
 
     public String publicNote(HttpServletRequest request, HttpServletResponse response) throws IOException {
         return handle(request, response, member -> {
-            var note = dao.publicNote(id(request, "postId")).orElseThrow(NotFound::new);
-            request.setAttribute("publicReadingNote", note);
-            return NOTE_VIEW;
+            long postId = id(request, "postId");
+            if ("GET".equals(request.getMethod())) {
+                dao.recordPublicView(member, postId);
+            }
+            return showPublicNote(request, member, postId);
         });
+    }
+
+    public String publicReadingList(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        return handle(request, response, member -> {
+            var today = LocalDate.now(MonthlyReadingSchedule.SEOUL);
+            var sort = PublicReadingListDAO.Sort.from(value(request, "sort"));
+            var month = MonthlyReadingSchedule.target(request.getParameter("month"), today);
+            int page = MonthlyReadingSchedule.page(request.getParameter("page"));
+            request.setAttribute("publicReadingList", publicNotes.find(sort, page, month));
+            request.setAttribute("publicReadingSort", sort);
+            request.setAttribute("publicReadingMonth", month.toString());
+            request.setAttribute("publicReadingMaxMonth", MonthlyReadingSchedule.previousMonth(today).toString());
+            request.setAttribute("publicReadingPage", page);
+            request.setAttribute("publicReadingAwaitingPublication", month.equals(MonthlyReadingSchedule.previousMonth(today))
+                    && today.getDayOfMonth() < 5);
+            return "/WEB-INF/reading/publicList.jsp";
+        });
+    }
+
+    public String publicNoteLike(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        return handle(request, response, member -> {
+            long postId = id(request, "postId");
+            String enabled = value(request, "enabled");
+            if (!Set.of("true", "false").contains(enabled)) {
+                throw new IllegalArgumentException("좋아요 요청을 확인해 주세요.");
+            }
+            dao.setPublicNoteLike(member, postId, Boolean.parseBoolean(enabled));
+            return showPublicNote(request, member, postId);
+        });
+    }
+
+    private String showPublicNote(HttpServletRequest request, MemberSession member, long id) throws SQLException {
+        var note = dao.publicNote(id, member.memberId()).orElseThrow(NotFound::new);
+        request.setAttribute("publicReadingNote", note);
+        return NOTE_VIEW;
     }
 
     public void exposeReview(HttpServletRequest request, long memberId, long shelfId) {

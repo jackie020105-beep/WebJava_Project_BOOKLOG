@@ -36,10 +36,22 @@
     <p><%= "DAILY".equals(shared.post().kind()) ? "날짜별 독후감" : "최종 독후감" %> ·
        <%= text(shared.post().author()) %> · <%= text(shared.post().created()) %></p>
     <p class="reading-body"><%= text(shared.post().body()) %></p>
+    <p>조회 <%= shared.views() %> · 좋아요 <%= shared.likes() %></p>
+    <div class="actions">
+    <form method="post" action="${pageContext.request.contextPath}/publicReadingNoteLike.do">
+        <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
+        <input type="hidden" name="postId" value="<%= shared.post().id() %>">
+        <input type="hidden" name="enabled" value="<%= !shared.liked() %>">
+        <button class="button<%= shared.liked() ? "" : " button-secondary" %>" type="submit" aria-pressed="<%= shared.liked() %>">
+            <%= shared.liked() ? "좋아요 취소" : "좋아요" %>
+        </button>
+    </form>
     <a class="button button-secondary" href="${pageContext.request.contextPath}<%= text(shared.publicPath()) %>">
         <%= shared.bookTitle() == null ? "공개 도서 보기" : text(shared.bookTitle()) %>
     </a>
     <a href="${pageContext.request.contextPath}/report.do?postId=<%= shared.post().id() %>">신고</a>
+    </div>
+    <p><a href="${pageContext.request.contextPath}/publicReadingNotes.do">독후감 전체 보기</a></p>
     <% } %>
 </main>
 </body>
