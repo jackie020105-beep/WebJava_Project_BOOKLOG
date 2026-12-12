@@ -50,7 +50,7 @@ public final class AdminMembersController {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return null;
             }
-            request.setAttribute("memberDetail", member);
+            exposeDetail(request, administrator, member);
             exposeNotice(request, memberId);
             return DETAIL_VIEW;
         });
@@ -67,7 +67,7 @@ public final class AdminMembersController {
             }
             if (!action.appliesTo(member.status())) {
                 response.setStatus(HttpServletResponse.SC_CONFLICT);
-                request.setAttribute("memberDetail", member);
+                exposeDetail(request, administrator, member);
                 request.setAttribute("memberActionError", "회원 상태를 다시 확인해 주세요.");
                 return DETAIL_VIEW;
             }
@@ -110,7 +110,7 @@ public final class AdminMembersController {
                         response.sendError(HttpServletResponse.SC_NOT_FOUND);
                         yield null;
                     }
-                    request.setAttribute("memberDetail", member);
+                    exposeDetail(request, administrator, member);
                     yield DETAIL_VIEW;
                 }
                 case ADMIN_UNAVAILABLE -> {
@@ -132,6 +132,15 @@ public final class AdminMembersController {
             AdminAccess.databaseError(request, response, error);
         }
         return null;
+    }
+
+    private static void exposeDetail(HttpServletRequest request, MemberSession administrator, Member member) {
+        request.setAttribute("memberDetail", member);
+        try {
+            request.setAttribute("showMemberHistory", AdminModerationHistoryDAO.canView(administrator));
+        } catch (SQLException error) {
+            request.getServletContext().log("BOOKLOG member history permission SQL error: " + error.getErrorCode());
+        }
     }
 
     private static String showConfirmation(HttpServletRequest request, Member member, Action action, String reason) {

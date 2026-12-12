@@ -1,8 +1,11 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ include file="../reading/readingUi.jspf" %>
 <%
     String tab = (String) request.getAttribute("quotesTab");
     String ranking = (String) request.getAttribute("rankingBy");
-    String heading = "saved".equals(tab) ? "저장한 글귀" : "rank".equals(tab) ? "글귀 순위" : "글귀";
+    boolean featured = "featured".equals(tab);
+    String heading = featured ? "추천 글귀" : "saved".equals(tab) ? "저장한 글귀"
+            : "rank".equals(tab) ? "글귀 순위" : "글귀";
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -17,13 +20,22 @@
 <%@ include file="../book/bookRequestHeader.jspf" %>
 <main class="page">
     <h1><%= heading %></h1>
+    <%@ include file="../moderation/submitted.jspf" %>
     <nav class="actions quote-tabs" aria-label="글귀 메뉴">
         <a class="button button-secondary" href="${pageContext.request.contextPath}/quotes.do" <%= "all".equals(tab) ? "aria-current=\"page\"" : "" %>>최신순 전체 보기</a>
         <a class="button button-secondary" href="${pageContext.request.contextPath}/quotes.do?filter=mine" <%= "mine".equals(tab) ? "aria-current=\"page\"" : "" %>>내가 쓴 글귀</a>
         <a class="button button-secondary" href="${pageContext.request.contextPath}/savedQuotes.do" <%= "saved".equals(tab) ? "aria-current=\"page\"" : "" %>>저장한 글귀</a>
         <a class="button button-secondary" href="${pageContext.request.contextPath}/quoteRanking.do" <%= "rank".equals(tab) ? "aria-current=\"page\"" : "" %>>글귀 순위</a>
+        <a class="button button-secondary" href="${pageContext.request.contextPath}/featuredQuotes.do" <%= featured ? "aria-current=\"page\"" : "" %>>추천 글귀</a>
         <a class="button" href="${pageContext.request.contextPath}/quoteEdit.do">글귀 등록</a>
     </nav>
+    <% if (featured) { %>
+    <form class="actions" action="${pageContext.request.contextPath}/featuredQuotes.do" method="get">
+        <label>추천 날짜 <input type="date" name="date" value="<%= text((String) request.getAttribute("featuredDate")) %>"
+                max="<%= text((String) request.getAttribute("featuredToday")) %>" required></label>
+        <button class="button button-secondary" type="submit">보기</button>
+    </form>
+    <% } %>
     <% if ("rank".equals(tab)) { %>
     <nav class="actions quote-tabs" aria-label="순위 기준">
         <% String[] names = {"views", "likes", "trending"};

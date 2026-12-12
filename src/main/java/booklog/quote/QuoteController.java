@@ -3,15 +3,19 @@ package booklog.quote;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import booklog.book.service.Yes24Client;
 import booklog.framework.MemberAuthentication;
 import booklog.member.vo.MemberSession;
+import booklog.quote.QuoteDAO.FeaturedQuote;
 import booklog.quote.QuoteDAO.Feed;
 import booklog.quote.QuoteDAO.Missing;
 import booklog.quote.QuoteDAO.Quote;
@@ -78,6 +82,40 @@ public final class QuoteController {
             req.setAttribute("rankingRefreshSeconds", Math.max(1, (refreshMillis + 999) / 1000));
             return LIST_VIEW;
         });
+    }
+
+    public String featured(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        return handle(req, res, member -> {
+            LocalDate today = LocalDate.now(SEOUL);
+            String input = value(req, "date").strip();
+            LocalDate date = input.isEmpty() ? today : featureDate(input);
+            List<FeaturedQuote> featured = date.isAfter(today) ? List.of() : dao.featured(member.memberId(), date);
+            Map<Long, String> reasons = new HashMap<>();
+            for (FeaturedQuote item : featured) {
+                reasons.put(item.quote().id(), item.reason());
+            }
+            show(req, featured.stream().map(FeaturedQuote::quote).toList(), "/featuredQuotes.do?date=" + date);
+            req.setAttribute("featuredReasons", reasons);
+            req.setAttribute("featuredDate", date.toString());
+            req.setAttribute("featuredToday", today.toString());
+            req.setAttribute("quotesTab", "featured");
+            return LIST_VIEW;
+        });
+    }
+
+    private static LocalDate featureDate(String input) {
+        if (!input.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
+            throw new IllegalArgumentException();
+        }
+        try {
+            LocalDate parsed = LocalDate.parse(input);
+            if (parsed.getYear() < 1) {
+                throw new IllegalArgumentException();
+            }
+            return parsed;
+        } catch (DateTimeParseException error) {
+            throw new IllegalArgumentException(error);
+        }
     }
 
     public void exposeBook(HttpServletRequest req, long memberId, Long bookId, Long shelfId, String bookPath) {
@@ -197,7 +235,7 @@ public final class QuoteController {
     }
 
     private void show(HttpServletRequest req, List<Quote> quotes, String returnTo) {
-        Map<String, String> titles = new java.util.HashMap<>();
+        Map<String, String> titles = new HashMap<>();
         for (Quote quote : quotes) {
             titles.computeIfAbsent(quote.bookTitle(), this::resolveTitle);
         }
@@ -233,7 +271,7 @@ public final class QuoteController {
 
     private static String returnPath(HttpServletRequest req) {
         String path = value(req, "returnTo");
-        return path.matches("/(?:quotes\\.do(?:\\?filter=mine)?|savedQuotes\\.do|quoteRanking\\.do\\?by=(views|likes|trending)|registeredBook\\.do\\?bookId=[1-9][0-9]{0,18}#book-quotes|publicBook\\.do\\?itemId=[1-9][0-9]{0,18}#book-quotes)")
+        return path.matches("/(?:quotes\\.do(?:\\?filter=mine)?|savedQuotes\\.do|featuredQuotes\\.do\\?date=[0-9]{4}-[0-9]{2}-[0-9]{2}|quoteRanking\\.do\\?by=(views|likes|trending)|registeredBook\\.do\\?bookId=[1-9][0-9]{0,18}#book-quotes|publicBook\\.do\\?itemId=[1-9][0-9]{0,18}#book-quotes)")
                 ? path : BOOK_VIEW;
     }
 

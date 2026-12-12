@@ -40,6 +40,9 @@
         <dt>가입일</dt><dd><%= text(member.joinedAt()) %></dd>
     </dl>
     <div class="actions">
+        <% if (Boolean.TRUE.equals(request.getAttribute("showMemberHistory"))) { %>
+        <a class="button button-secondary" href="${pageContext.request.contextPath}/adminModerationHistory.do?memberId=<%= member.id() %>">조치 이력 보기</a>
+        <% } %>
         <a class="button button-secondary" href="<%= text(confirmPath + statusAction.value()) %>"><%= statusAction.label() %></a>
         <a class="button button-danger" href="<%= text(confirmPath + Action.WITHDRAW.value()) %>">탈퇴 처리</a>
     </div>

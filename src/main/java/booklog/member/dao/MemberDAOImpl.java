@@ -208,12 +208,21 @@ public class MemberDAOImpl implements MemberDAO {
                          RETAIN_UNTIL = SYSTIMESTAMP + INTERVAL '90' DAY
                      WHERE SUBJECT_NO = ? AND WITHDRAWN_AT IS NULL
                      """);
+             var retainReportParty = connection.prepareStatement("""
+                     UPDATE T_REPORT_PARTY
+                     SET WITHDRAWN_AT = SYSTIMESTAMP,
+                         RETAIN_UNTIL = SYSTIMESTAMP + INTERVAL '90' DAY,
+                         REPORT_REASON = NULL
+                     WHERE MEMBER_NO = ? AND WITHDRAWN_AT IS NULL
+                     """);
              var tokens = connection.prepareStatement("DELETE FROM T_AUTH_TOKEN WHERE MEMBER_ID = ?");
              var account = connection.prepareStatement("DELETE FROM T_MEMBER WHERE MEMBER_ID = ? AND ROLE_CODE = 'MEMBER'")) {
             files.setLong(1, memberId);
             files.executeUpdate();
             retain.setLong(1, memberId);
             retain.executeUpdate();
+            retainReportParty.setLong(1, memberId);
+            retainReportParty.executeUpdate();
             tokens.setLong(1, memberId);
             tokens.executeUpdate();
             account.setLong(1, memberId);

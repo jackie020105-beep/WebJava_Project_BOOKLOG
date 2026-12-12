@@ -1,6 +1,6 @@
 # BOOKLOG - 개인 독서 기록 웹서비스
 
-내 서재에 책을 담고 회독별 독서 상태와 날짜를 기록하는 웹서비스입니다. 회원가입·로그인, 내 정보 조회·수정·탈퇴, 서재 검색·필터, 회독 관리, YES24 도서 검색과 공개 상세, 도서 등록 요청 및 처리 상태 조회, 회독별 독후감, 공개 리뷰·별점, 글귀 작성과 좋아요·저장·순위 조회를 지원합니다.
+내 서재에 책을 담고 회독별 독서 상태와 날짜를 기록하는 웹서비스입니다. 회원가입·로그인, 내 정보 조회·수정·탈퇴, 서재 검색·필터, 회독 관리, YES24 도서 검색과 공개 상세, 도서 등록 요청 및 처리 상태 조회, 회독별 독후감, 공개 리뷰·별점, 글귀 작성과 좋아요·저장·순위 조회를 지원합니다. 공개 게시글 신고와 관리자 조치, 날짜별 추천 글귀도 제공합니다.
 
 ## 개발 환경과 로컬 실행
 
@@ -32,6 +32,7 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 | 글귀 | [http://localhost:8080/BOOKLOG/quotes.do](http://localhost:8080/BOOKLOG/quotes.do) | 일반 회원 로그인 · 전체 글귀와 내가 쓴 글귀 |
 | 저장한 글귀 | [http://localhost:8080/BOOKLOG/savedQuotes.do](http://localhost:8080/BOOKLOG/savedQuotes.do) | 일반 회원 로그인 · 본인 저장 목록 |
 | 글귀 순위 | [http://localhost:8080/BOOKLOG/quoteRanking.do](http://localhost:8080/BOOKLOG/quoteRanking.do) | 일반 회원 로그인 · 오늘 조회수·좋아요, 최근 1시간 급상승 |
+| 추천 글귀 | [http://localhost:8080/BOOKLOG/featuredQuotes.do](http://localhost:8080/BOOKLOG/featuredQuotes.do) | 일반 회원 로그인 · 날짜별 추천과 선정 이유 |
 | 내 정보 | [http://localhost:8080/BOOKLOG/myProfile.do](http://localhost:8080/BOOKLOG/myProfile.do) | 일반 회원 로그인 |
 | 내 정보 수정 | [http://localhost:8080/BOOKLOG/myProfileEdit.do](http://localhost:8080/BOOKLOG/myProfileEdit.do) | 일반 회원 로그인 |
 | 일반 회원 탈퇴 확인 | [http://localhost:8080/BOOKLOG/withdrawal.do](http://localhost:8080/BOOKLOG/withdrawal.do) | 일반 회원 로그인 후 내 정보에서 진입 |
@@ -39,6 +40,9 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 | 관리자 회원 관리 | [http://localhost:8080/BOOKLOG/adminMembers.do](http://localhost:8080/BOOKLOG/adminMembers.do) | 관리자 로그인 · 회원 검색·정지·해제·탈퇴 |
 | 관리자 도서 등록 요청 | [http://localhost:8080/BOOKLOG/adminBookRequests.do](http://localhost:8080/BOOKLOG/adminBookRequests.do) | 관리자 로그인 · 요청 승인·반려 |
 | 관리자 공통 도서 관리 | [http://localhost:8080/BOOKLOG/adminBooks.do](http://localhost:8080/BOOKLOG/adminBooks.do) | 관리자 로그인 · 관리자 등록 도서 정보·표지 수정 |
+| 관리자 신고 처리 | [http://localhost:8080/BOOKLOG/adminReports.do](http://localhost:8080/BOOKLOG/adminReports.do) | 관리자 로그인 · 신고 확인, 경고, 게시글 숨김·복구 |
+| 관리자 신고·조치 이력 | [http://localhost:8080/BOOKLOG/adminModerationHistory.do](http://localhost:8080/BOOKLOG/adminModerationHistory.do) | 별도 이력 열람 권한이 있는 관리자 |
+| 관리자 추천 글귀 관리 | [http://localhost:8080/BOOKLOG/adminFeaturedQuotes.do](http://localhost:8080/BOOKLOG/adminFeaturedQuotes.do) | 관리자 로그인 · 한국시간 기준 날짜별 선정·해제 |
 
 ### 로컬 동작 확인
 
@@ -52,6 +56,8 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 8. 내 서재의 도서 상세에서 날짜별 독후감을 작성합니다. 회독을 완독으로 저장한 뒤 최종 독후감 화면에서 해당 회독의 날짜별 글을 확인합니다. 같은 도서 상세에서 리뷰와 별점을 저장하고 공개 도서에 반영되는지 확인합니다.
 9. 내 서재 상세에서 글귀를 작성한 뒤 공개 도서 상세와 글귀 목록에서 확인합니다. 다른 일반 회원으로 좋아요와 저장을 각각 눌러 상태가 독립적으로 유지되는지 확인합니다. 순위는 한국시간 기준 10분마다 갱신됩니다.
 10. 관리자 계정으로 회원 목록과 도서 등록 요청을 엽니다. 별도 일반 회원 계정의 정지·해제를 확인한 뒤, 테스트용 등록 요청을 승인하거나 반려해 회원 화면에 결과가 표시되는지 확인합니다. 승인하면 요청자 서재에 책과 1회독이 생성됩니다.
+11. 일반 회원으로 다른 회원의 공개 리뷰·독후감·글귀를 신고합니다. 관리자로 접수 내역과 처리 결과, 경고·숨김·복구를 확인합니다. 별도 권한을 부여한 관리자는 신고·조치 이력도 확인할 수 있습니다.
+12. 관리자 추천 글귀 관리에서 날짜를 지정해 공개 글귀를 선정합니다. 회원 화면에서 해당 날짜와 선정 이유를 확인한 뒤, 해제한 글귀나 숨김·삭제된 글귀가 공개 추천에서 빠지는지 확인합니다.
 
 ## Oracle 데이터베이스 준비
 
@@ -92,6 +98,23 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 ### 7. 관리자 회원·도서 관리 준비
 
 6단계 적용 후 `BOOKLOG` 계정으로 [07-admin-members-books.sql](db/oracle/07-admin-members-books.sql)을 실행합니다. 회원 상태 변경과 관리자 탈퇴 처리 이력을 `T_MOD_ACTION`에 기록합니다. 도서 검토와 표지 정리는 4단계에서 설치한 테이블을 사용합니다.
+
+### 8. 신고 처리·추천 글귀 준비
+
+7단계 적용 후 `BOOKLOG` 계정으로 [08-reports-featured-quotes.sql](db/oracle/08-reports-featured-quotes.sql)을 실행합니다. `T_REPORT`, `T_REPORT_PARTY`, `T_ADMIN_HISTORY_ACCESS`, `T_FEATURE`를 설치하고 신고와 기존 조치 이력을 연결합니다.
+
+신고·조치 이력 열람 권한은 지정된 관리자에게 개별 부여합니다. 아래 `관리자_아이디`를 권한을 받을 계정으로 바꿔 실행합니다.
+
+```sql
+INSERT INTO T_ADMIN_HISTORY_ACCESS (ADMIN_ID)
+SELECT M.MEMBER_ID
+FROM T_MEMBER M
+WHERE M.LOGIN_ID = '관리자_아이디' AND M.ROLE_CODE = 'ADMIN'
+  AND NOT EXISTS (SELECT 1 FROM T_ADMIN_HISTORY_ACCESS A WHERE A.ADMIN_ID = M.MEMBER_ID);
+COMMIT;
+```
+
+탈퇴한 당사자의 신고·조치 이력은 당사자별로 최대 90일간 보관합니다. 관리자 신고 목록에서는 신고된 글의 삭제·비공개 상태를 확인할 수 있고, 권한이 있는 관리자만 별도 이력 화면을 열 수 있습니다.
 
 ## 프로젝트 구조
 
@@ -163,4 +186,4 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | 7.5 | [구현] 독후감·리뷰·별점 관리 | 회독별 날짜별·최종 독후감, 내 서재 상세에서 리뷰·별점 편집 | [독후감·리뷰 소스](src/main/java/booklog/reading) · [Oracle SQL](db/oracle/05-reviews-ratings.sql) · [PR #16 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/16/files) | `feature/reviews-ratings` | 완료 · `main` 병합 | [#15](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/15) |
 | 7.6 | [구현] 글귀 및 사용자 반응 | 도서별 글귀 작성·수정·삭제, 개인 저장·좋아요, 오늘 조회수·좋아요 및 급상승 순위 | [글귀 컨트롤러·DAO](src/main/java/booklog/quote) · [글귀 화면](src/main/webapp/WEB-INF/quote) · [Oracle SQL](db/oracle/06-quotes-reactions.sql) · [PR #18 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/18/files) | `feature/quotes-reactions` | 완료 · `main` 병합 | [#17](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/17) |
 | 7.7 | [구현] 관리자 회원·도서 관리 | 회원 검색·상세·정지·해제·탈퇴, 등록 요청 승인·반려, 공통 도서 정보·표지 수정 | [관리자 소스](src/main/java/booklog/admin) · [관리자 화면](src/main/webapp/WEB-INF/admin) · [Oracle SQL](db/oracle/07-admin-members-books.sql) · [PR #20 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/20/files) | `feature/admin-members-books` | 완료 · `main` 병합 | [#19](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/19) |
-| 7.8 | [구현] 신고 처리 및 추천 글귀 관리 | 신고 접수·처리, 경고·제재 이력, 추천 글귀 선정 | - | `feature/reports-featured-quotes` | 예정 | - |
+| 7.8 | [구현] 신고 처리 및 추천 글귀 관리 | 공개 리뷰·독후감·글귀 신고, 관리자 처리와 조치 이력, 날짜별 추천 글귀 선정·해제 | [관리자 소스](src/main/java/booklog/admin) · [관리자 화면](src/main/webapp/WEB-INF/admin) · [Oracle SQL](db/oracle/08-reports-featured-quotes.sql) | `feature/reports-featured-quotes` | 진행 중 | [#21](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/21) |

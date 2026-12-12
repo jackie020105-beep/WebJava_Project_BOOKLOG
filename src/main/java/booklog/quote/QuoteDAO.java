@@ -2,10 +2,12 @@ package booklog.quote;
 
 import java.io.StringReader;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +33,8 @@ public final class QuoteDAO {
     public record Quote(long id, long shelfId, String bookTitle, String author, String body,
                         Integer pageNo, boolean own, boolean liked, boolean saved,
                         long views, long likes, int rank, String bookPath) {}
+
+    public record FeaturedQuote(Quote quote, String reason) {}
 
     public record Source(long shelfId, String title) {}
 
@@ -76,6 +80,26 @@ public final class QuoteDAO {
             case MINE -> query(memberId, sql, memberId, memberId, memberId);
             case SAVED -> query(memberId, sql, memberId, memberId, memberId, memberId);
         };
+    }
+
+    public List<FeaturedQuote> featured(long memberId, LocalDate date) throws SQLException {
+        String sql = """
+                SELECT %s %s, 0 AS PLACE, F.SELECTION_REASON
+                %s
+                JOIN T_FEATURE F ON F.POST_ID = P.POST_ID
+                WHERE %s AND F.FEATURE_KIND = 'QUOTE' AND F.TARGET_ON = ?
+                  AND F.CANCELED_AT IS NULL AND F.PUBLISHED_AT <= SYSTIMESTAMP
+                ORDER BY F.SELECTED_AT DESC, F.FEATURE_ID DESC
+                """.formatted(QUOTE_COLUMNS, COUNTS, TABLES, PUBLIC);
+        try (var connection = DbConnection.open();
+             var statement = bind(connection, sql, memberId, memberId, Date.valueOf(date));
+             var rows = statement.executeQuery()) {
+            List<FeaturedQuote> results = new ArrayList<>();
+            while (rows.next()) {
+                results.add(new FeaturedQuote(readQuote(rows, memberId), rows.getString("SELECTION_REASON")));
+            }
+            return List.copyOf(results);
+        }
     }
 
     public List<Quote> rank(long memberId, Ranking ranking, OffsetDateTime cutoff) throws SQLException {
@@ -232,17 +256,21 @@ public final class QuoteDAO {
              var rows = statement.executeQuery()) {
             List<Quote> result = new ArrayList<>();
             while (rows.next()) {
-                String title = rows.getString("TITLE");
-                if (title == null) {
-                    title = "YES24 도서 #" + rows.getString("YES24_PRODUCT_ID");
-                }
-                result.add(new Quote(rows.getLong("POST_ID"), rows.getLong("SHELF_ID"), title,
-                        rows.getString("NICKNAME"), rows.getString("BODY"), rows.getObject("PAGE_NO", Integer.class),
-                        rows.getLong("MEMBER_ID") == memberId, rows.getInt("LIKED") != 0, rows.getInt("SAVED") != 0,
-                        rows.getLong("VIEW_COUNT"), rows.getLong("LIKE_COUNT"), rows.getInt("PLACE"), bookPath(rows)));
+                result.add(readQuote(rows, memberId));
             }
             return List.copyOf(result);
         }
+    }
+
+    private static Quote readQuote(ResultSet rows, long memberId) throws SQLException {
+        String title = rows.getString("TITLE");
+        if (title == null) {
+            title = "YES24 도서 #" + rows.getString("YES24_PRODUCT_ID");
+        }
+        return new Quote(rows.getLong("POST_ID"), rows.getLong("SHELF_ID"), title,
+                rows.getString("NICKNAME"), rows.getString("BODY"), rows.getObject("PAGE_NO", Integer.class),
+                rows.getLong("MEMBER_ID") == memberId, rows.getInt("LIKED") != 0, rows.getInt("SAVED") != 0,
+                rows.getLong("VIEW_COUNT"), rows.getLong("LIKE_COUNT"), rows.getInt("PLACE"), bookPath(rows));
     }
 
     private static String bookPath(ResultSet rows) throws SQLException {
