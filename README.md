@@ -109,7 +109,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 
 **선택 사항** · 이력 열람 권한을 부여할 관리자가 있으면 8단계 적용 후 [grant-admin-history-access.sql](db/oracle/grant-admin-history-access.sql)의 `관리자_아이디`를 해당 계정의 로그인 아이디로 바꾸고, `BOOKLOG` 계정으로 실행합니다.
 
-탈퇴한 당사자의 신고·조치 이력은 당사자별로 최대 90일간 보관합니다. 관리자 신고 목록에서는 신고된 글의 삭제·비공개 상태를 확인할 수 있고, 권한이 있는 관리자만 별도 이력 화면을 열 수 있습니다.
+탈퇴한 당사자의 신고·조치 이력은 11단계에서 설치하는 Oracle 작업으로 정리합니다. 관리자 신고 목록에서는 신고된 글의 삭제·비공개 상태를 확인할 수 있고, 권한이 있는 관리자만 별도 이력 화면을 열 수 있습니다.
 
 ### 9. 공개 독후감 목록·월별 선정 준비
 
@@ -120,6 +120,12 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 ### 10. 회독별 독서 구간 준비
 
 9단계 적용 후 `BOOKLOG` 계정으로 [10-reading-segments.sql](db/oracle/10-reading-segments.sql)을 스크립트로 실행합니다. `T_READING_SEGMENT`를 만들고 회독마다 진행 중인 구간을 하나로 제한합니다. 기존 ‘읽는 중’ 회독은 날짜와 글을 보존한 채 ‘중지’로 전환합니다. ‘다시 읽기 시작’을 누르면 그날부터 새 구간이 기록됩니다.
+
+### 11. 신고·제재 이력 자동 정리
+
+10단계 적용 후 **관리자 계정**으로 `FREEPDB1`에 접속해 [11-report-retention.sql](db/oracle/11-report-retention.sql)을 스크립트로 실행합니다. 신고 당사자와 관리자 조치 이력의 만료 시각은 탈퇴 시각에서 89일 뒤입니다. 기존 이력도 이 기준으로 앞당기고, Oracle Scheduler가 5분 간격으로 만료 자료를 정리합니다.
+
+설치 결과에서 `BOOKLOG_HISTORY_PURGE_JOB`의 `ENABLED`가 `TRUE`이고 다음 실행 시각이 표시되는지 확인합니다. Oracle이 중단되면 정리도 중단되므로, 재가동 뒤 작업 실행 결과를 확인합니다. 로그인 상태 유지를 선택하면 해당 브라우저에서 최대 400일 동안 복원할 수 있습니다. 로그아웃·정지·탈퇴 시 관련 인증은 폐기됩니다.
 
 ## 프로젝트 구조
 
@@ -171,14 +177,14 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | --- | --- | --- | --- | --- |
 | - | [guides/](guides/) | [commit-policy.md](guides/commit-policy.md) | 커밋 메시지 정책 | - |
 | - | [guides/](guides/) | [implementation-guide.md](guides/implementation-guide.md) | 기능 구현 공통 규칙 | - |
-| 1 | [docs/00_SRS/](docs/00_SRS/) | [요구사항·기능명세서 v6.0](docs/00_SRS/%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%26%EA%B8%B0%EB%8A%A5%EB%AA%85%EC%84%B8%EC%84%9C_v.6.xlsx) | 요구사항 및 기능명세 | [#1](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/1) |
+| 1 | [docs/00_SRS/](docs/00_SRS/) | [요구사항·기능명세서 v6.1](docs/00_SRS/%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%26%EA%B8%B0%EB%8A%A5%EB%AA%85%EC%84%B8%EC%84%9C_v.6.1.xlsx) | 요구사항 및 기능명세 | [#1](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/1) |
 | 2 | [docs/01_UseCase/](docs/01_UseCase/) | [UseCase_v.2.png](docs/01_UseCase/UseCase_v.2.png) | 사용자별 기능과 시스템의 관계 | [#2](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/2) |
-| 3 | [docs/02_StoryBoard/](docs/02_StoryBoard/) | [화면설계서 v6.0](docs/02_StoryBoard/%ED%99%94%EB%A9%B4%EC%84%A4%EA%B3%84%EC%84%9C.md) · [화면디자인 PNG v4](docs/02_StoryBoard/%ED%99%94%EB%A9%B4%EB%8B%A4%EC%9E%90%EC%9D%B8v.4/%ED%99%94%EB%A9%B4%EB%94%94%EC%9E%90%EC%9D%B8v.4.png) · [Figma 전체 화면 디자인 v4](https://www.figma.com/design/tmFU3v51azApeajGWcxRGD/?node-id=90-43) · [Figma 전체 화면설계서 v4](https://www.figma.com/design/tmFU3v51azApeajGWcxRGD/?node-id=96-1070) | 화면 구성 및 이동 흐름 | [#3](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/3) |
-| 4 | [docs/03_ERD/](docs/03_ERD/) | [개념 ERD v3.0](docs/03_ERD/ERD_v.3/%EA%B0%9C%EB%85%90ERD%20v3.drawio.png.png) · [논리·물리 ERD v3.0](docs/03_ERD/ERD_v.3/%EB%85%BC%EB%A6%ACERD%20v3.drawio.png.png) · [테이블 정의서 v2.0](docs/03_ERD/%ED%85%8C%EC%9D%B4%EB%B8%94%EC%A0%95%EC%9D%98%EC%84%9C.md) | 데이터·테이블 관계 설계 · [Oracle 스키마 SQL](db/oracle/02-schema.sql) | [#5](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/5) |
+| 3 | [docs/02_StoryBoard/](docs/02_StoryBoard/) | [화면설계서 v6.1](docs/02_StoryBoard/%ED%99%94%EB%A9%B4%EC%84%A4%EA%B3%84%EC%84%9C.md) · [화면디자인 PNG v4](docs/02_StoryBoard/%ED%99%94%EB%A9%B4%EB%8B%A4%EC%9E%90%EC%9D%B8v.4/%ED%99%94%EB%A9%B4%EB%94%94%EC%9E%90%EC%9D%B8v.4.png) · [Figma 전체 화면 디자인 v4](https://www.figma.com/design/tmFU3v51azApeajGWcxRGD/?node-id=90-43) · [Figma 전체 화면설계서 v4](https://www.figma.com/design/tmFU3v51azApeajGWcxRGD/?node-id=96-1070) | 화면 구성 및 이동 흐름 | [#3](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/3) |
+| 4 | [docs/03_ERD/](docs/03_ERD/) | [개념 ERD v3.0](docs/03_ERD/ERD_v.3/%EA%B0%9C%EB%85%90ERD%20v3.drawio.png.png) · [논리·물리 ERD v3.0](docs/03_ERD/ERD_v.3/%EB%85%BC%EB%A6%ACERD%20v3.drawio.png.png) · [테이블 정의서 v2.1](docs/03_ERD/%ED%85%8C%EC%9D%B4%EB%B8%94%EC%A0%95%EC%9D%98%EC%84%9C.md) | 데이터·테이블 관계 설계 · [Oracle 스키마 SQL](db/oracle/02-schema.sql) | [#5](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/5) |
 | 5 | [docs/04_ClassDiagram/](docs/04_ClassDiagram/) | [클래스 다이어그램 v3.0](docs/04_ClassDiagram/%ED%81%B4%EB%9E%98%EC%8A%A4%EB%8B%A4%EC%9D%B4%EC%96%B4%EA%B7%B8%EB%9E%A8v3.drawio.png) | 클래스의 역할과 관계 설계 | [#6](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/6) |
 | 6 | [docs/05_SequentialDiagram/](docs/05_SequentialDiagram/) | [시퀀스 다이어그램 v3.0](docs/05_SequentialDiagram/SequentialDiagramv3.drawio.png.drawio.png) | 기능별 요청과 처리 흐름 설계 | [#7](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/7) |
 | 7 | [src/main](src/main) | [기능 구현 이슈 - 관련 소스 참조](#기능-구현-이슈) | Servlet, JSP 및 기능별 구현 | [기능 구현 이슈 참조](#기능-구현-이슈) |
-| 8 | 작성 예정 | 테스트 결과서 | 최신 요구사항 기준으로 7.1~7.9와 #25의 정상·예외 동작 검증 및 결과 기록 | [#27](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/27) |
+| 8 | [docs/](docs/) | [BOOKLOG 테스트 결과서](docs/BOOKLOG%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EA%B2%B0%EA%B3%BC%EC%84%9C.md) | 7.1~7.9 및 #25 정상·예외 동작과 환경별 검증 결과 | [#27](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/27) |
 
 ## 기능 구현 이슈
 

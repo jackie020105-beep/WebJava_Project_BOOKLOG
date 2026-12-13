@@ -144,13 +144,18 @@ public final class ReadingContentController {
             var sort = PublicReadingListDAO.Sort.from(value(request, "sort"));
             var month = MonthlyReadingSchedule.target(request.getParameter("month"), today);
             int page = MonthlyReadingSchedule.page(request.getParameter("page"));
-            request.setAttribute("publicReadingList", publicNotes.find(sort, page, month));
             request.setAttribute("publicReadingSort", sort);
             request.setAttribute("publicReadingMonth", month.toString());
             request.setAttribute("publicReadingMaxMonth", MonthlyReadingSchedule.previousMonth(today).toString());
             request.setAttribute("publicReadingPage", page);
             request.setAttribute("publicReadingAwaitingPublication", month.equals(MonthlyReadingSchedule.previousMonth(today))
                     && today.getDayOfMonth() < 5);
+            try {
+                request.setAttribute("publicReadingList", publicNotes.find(sort, page, month));
+            } catch (SQLException error) {
+                log(request, error);
+                response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+            }
             return "/WEB-INF/reading/publicList.jsp";
         });
     }

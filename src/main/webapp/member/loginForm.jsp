@@ -40,10 +40,7 @@
             <input name="rememberMe" type="checkbox" value="true" ${requestScope.rememberSelected ? 'checked' : ''}>
             로그인 상태 유지
         </label>
-        <div class="notice" ${empty requestScope.loginError ? '' : 'hidden'}>
-            <strong>로그인 상태 유지는 선택 사항이에요.</strong>
-            기본은 브라우저 종료 시 로그아웃돼요. 선택하면 로그아웃 전까지 브라우저를 닫거나 다시 방문해도 로그인 상태가 유지돼요.
-        </div>
+        <p class="hint">선택하면 이 브라우저에서 다시 방문할 때 로그인을 유지해요.</p>
         <div class="notice" role="alert" ${empty requestScope.loginError ? 'hidden' : ''}>
             <strong>${requestScope.loginError}</strong>
             입력한 정보를 확인한 뒤 다시 시도해 주세요.

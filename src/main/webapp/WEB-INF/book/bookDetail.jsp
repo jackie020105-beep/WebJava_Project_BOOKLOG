@@ -23,10 +23,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>공개 도서 상세 | BOOKLOG</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/member.css">
+    <script defer src="${pageContext.request.contextPath}/assets/js/shelf-cover.js"></script>
     <style>
         .public-book { display: grid; grid-template-columns: minmax(100px, 160px) minmax(0, 1fr); gap: 24px; padding: 24px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
         .public-book h2 { margin-top: 0; overflow-wrap: anywhere; }
-        .public-book-cover { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; }
+        .public-book-cover { width: 100%; }
         .public-book-placeholder { display: grid; place-items: center; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; }
         .public-book dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; }
         .public-book dd { margin: 0; overflow-wrap: anywhere; }
@@ -43,6 +44,7 @@
         <nav class="site-nav" aria-label="주 메뉴">
             <a href="${pageContext.request.contextPath}/myLibrary.do">내 서재</a>
             <a href="${pageContext.request.contextPath}/bookSearch.do">도서 찾기</a>
+            <a href="${pageContext.request.contextPath}/publicReadingNotes.do">공개 독후감</a>
             <a href="${pageContext.request.contextPath}/quotes.do">글귀</a>
             <a href="${pageContext.request.contextPath}/savedQuotes.do">저장한 글귀</a>
             <a href="${pageContext.request.contextPath}/myProfile.do">내 정보</a>
@@ -69,11 +71,12 @@
         SearchBook book = detail.book();
     %>
     <article class="public-book" aria-labelledby="public-book-title">
-        <% if (book.coverUrl().isBlank()) { %>
-        <span class="public-book-cover public-book-placeholder">표지 없음</span>
-        <% } else { %>
-        <img class="public-book-cover" src="<%= escapeHtml(book.coverUrl()) %>" alt="">
-        <% } %>
+        <div class="shelf-cover public-book-cover">
+            <% if (!book.coverUrl().isBlank()) { %>
+            <img data-shelf-cover src="<%= escapeHtml(book.coverUrl()) %>" alt="" loading="lazy" referrerpolicy="no-referrer">
+            <% } %>
+            <span class="public-book-placeholder">표지 없음</span>
+        </div>
         <section>
             <h2 id="public-book-title"><%= escapeHtml(book.title()) %></h2>
             <dl>

@@ -13,6 +13,8 @@
         <a class="brand" href="${pageContext.request.contextPath}/myLibrary.do">BOOKLOG</a>
         <nav class="site-nav" aria-label="주 메뉴">
             <a href="${pageContext.request.contextPath}/myLibrary.do">내 서재</a>
+            <a href="${pageContext.request.contextPath}/bookSearch.do">도서 찾기</a>
+            <a href="${pageContext.request.contextPath}/publicReadingNotes.do">공개 독후감</a>
             <a href="${pageContext.request.contextPath}/quotes.do">글귀</a>
             <a href="${pageContext.request.contextPath}/savedQuotes.do">저장한 글귀</a>
             <a href="${pageContext.request.contextPath}/myProfile.do">내 정보</a>

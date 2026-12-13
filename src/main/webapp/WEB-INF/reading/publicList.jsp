@@ -8,7 +8,7 @@
     String maxMonth = (String) request.getAttribute("publicReadingMaxMonth");
     int pageNumber = (Integer) request.getAttribute("publicReadingPage");
     String paging = request.getContextPath() + "/publicReadingNotes.do?month=" + month + "&sort=" + sort.code() + "&page=";
-    var selection = notes.selection();
+    var selection = notes == null ? null : notes.selection();
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -22,6 +22,10 @@
 <%@ include file="../book/bookRequestHeader.jspf" %>
 <main class="page">
     <h1>공개 독후감</h1>
+    <% if (notes == null) { %>
+    <p class="error" role="alert">목록을 불러오지 못했습니다. 다시 시도해 주세요.</p>
+    <a class="button button-secondary" href="<%= text(paging + pageNumber) %>">다시 시도</a>
+    <% } else { %>
     <section class="reading-context" aria-labelledby="selected-reading">
         <h2 id="selected-reading">월별 선정작</h2>
         <form class="actions" method="get" action="${pageContext.request.contextPath}/publicReadingNotes.do">
@@ -76,6 +80,7 @@
         </nav>
         <% } %>
     </section>
+    <% } %>
 </main>
 </body>
 </html>

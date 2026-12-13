@@ -10,7 +10,7 @@
     boolean publish = Boolean.TRUE.equals(request.getAttribute("monthlyReadingPublish"));
     String notice = (String) request.getAttribute("monthlyReadingNotice");
     String error = (String) request.getAttribute("monthlyReadingError");
-    var selection = panel.selection();
+    var selection = panel == null ? null : panel.selection();
     boolean active = selection != null && selection.active();
     String paging = request.getContextPath() + "/adminMonthlyReading.do?month=" + targetMonth + "&page=";
 %>
@@ -34,6 +34,10 @@
         <input class="control" id="target-month" type="month" name="month" value="<%= targetMonth %>" max="<%= maxMonth %>" required>
         <button class="button button-secondary" type="submit">조회</button>
     </form>
+    <% if (panel == null) { %>
+    <p class="error" role="alert">목록을 불러오지 못했습니다. 다시 시도해 주세요.</p>
+    <a class="button button-secondary" href="<%= text(paging + pageNumber) %>">다시 시도</a>
+    <% } else { %>
     <section class="reading-context" aria-labelledby="monthly-selection">
         <h2 id="monthly-selection">선정 내역</h2>
         <% if (selection == null) { %>
@@ -104,6 +108,7 @@
         </nav>
         <% } %>
     </section>
+    <% } %>
     <% } %>
 </main>
 </body>

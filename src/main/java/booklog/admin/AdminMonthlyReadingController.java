@@ -34,7 +34,7 @@ public final class AdminMonthlyReadingController {
                 request.setAttribute(NOTICE, session.getAttribute(NOTICE));
                 session.removeAttribute(NOTICE);
             }
-            return render(request, now, month, MonthlyReadingSchedule.page(request.getParameter("page")));
+            return render(request, response, now, month, MonthlyReadingSchedule.page(request.getParameter("page")));
         } catch (IllegalArgumentException error) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, error.getMessage());
             return null;
@@ -61,7 +61,7 @@ public final class AdminMonthlyReadingController {
             if (action != Action.PUBLISH && (reason.isEmpty() || reason.codePointCount(0, reason.length()) > 1000)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 request.setAttribute("monthlyReadingError", "사유를 1~1,000자로 입력해 주세요.");
-                return render(request, now, month, 1);
+                return render(request, response, now, month, 1);
             }
             var result = dao.change(admin, action, month, id, reason, now);
             return switch (result) {
@@ -81,7 +81,7 @@ public final class AdminMonthlyReadingController {
                         case MISSING -> "선정 대상 월과 독후감의 공개 상태를 확인해 주세요.";
                         default -> "이미 처리한 선정입니다. 현재 상태를 확인해 주세요.";
                     });
-                    yield render(request, now, month, 1);
+                    yield render(request, response, now, month, 1);
                 }
                 case FORBIDDEN -> {
                     response.sendError(HttpServletResponse.SC_FORBIDDEN);
@@ -96,15 +96,20 @@ public final class AdminMonthlyReadingController {
         }
     }
 
-    private String render(HttpServletRequest request, ZonedDateTime now, YearMonth month, int page)
-            throws SQLException {
+    private String render(HttpServletRequest request, HttpServletResponse response,
+                          ZonedDateTime now, YearMonth month, int page) {
         boolean review = MonthlyReadingSchedule.canSelect(month, now.toLocalDate());
         request.setAttribute("monthlyReadingMonth", month.toString());
         request.setAttribute("monthlyReadingMaxMonth", MonthlyReadingSchedule.previousMonth(now.toLocalDate()).toString());
         request.setAttribute("monthlyReadingPage", page);
         request.setAttribute("monthlyReadingReview", review);
         request.setAttribute("monthlyReadingPublish", MonthlyReadingSchedule.canPublish(month, now.toLocalDate()));
-        request.setAttribute("monthlyReadingPanel", dao.find(month, page, review));
+        try {
+            request.setAttribute("monthlyReadingPanel", dao.find(month, page, review));
+        } catch (SQLException error) {
+            request.getServletContext().log("BOOKLOG monthly reading SQL error: " + error.getErrorCode());
+            response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+        }
         return VIEW;
     }
 
