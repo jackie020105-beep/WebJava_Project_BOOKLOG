@@ -178,7 +178,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | 5 | [docs/04_ClassDiagram/](docs/04_ClassDiagram/) | [클래스 다이어그램 v3.0](docs/04_ClassDiagram/%ED%81%B4%EB%9E%98%EC%8A%A4%EB%8B%A4%EC%9D%B4%EC%96%B4%EA%B7%B8%EB%9E%A8v3.drawio.png) | 클래스의 역할과 관계 설계 | [#6](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/6) |
 | 6 | [docs/05_SequentialDiagram/](docs/05_SequentialDiagram/) | [시퀀스 다이어그램 v3.0](docs/05_SequentialDiagram/SequentialDiagramv3.drawio.png.drawio.png) | 기능별 요청과 처리 흐름 설계 | [#7](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/7) |
 | 7 | [src/main](src/main) | [기능 구현 이슈 - 관련 소스 참조](#기능-구현-이슈) | Servlet, JSP 및 기능별 구현 | [기능 구현 이슈 참조](#기능-구현-이슈) |
-| 8 | 작성 예정 | 테스트 결과서 | 기능 및 예외 동작 검증 | - |
+| 8 | 작성 예정 | 테스트 결과서 | 최신 요구사항 기준으로 7.1~7.9와 #25의 정상·예외 동작 검증 및 결과 기록 | [#27](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/27) |
 
 ## 기능 구현 이슈
 
