@@ -117,6 +117,10 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 
 월별 선정 이력은 8단계의 `T_FEATURE`를 사용합니다. 조회수와 좋아요는 6단계의 `T_POST_VIEW`, `T_POST_LIKE`를 사용합니다.
 
+### 10. 회독별 독서 구간 준비
+
+9단계 적용 후 `BOOKLOG` 계정으로 [10-reading-segments.sql](db/oracle/10-reading-segments.sql)을 스크립트로 실행합니다. `T_READING_SEGMENT`를 만들고 회독마다 진행 중인 구간을 하나로 제한합니다. 기존 ‘읽는 중’ 회독은 날짜와 글을 보존한 채 ‘중지’로 전환합니다. ‘다시 읽기 시작’을 누르면 그날부터 새 구간이 기록됩니다.
+
 ## 프로젝트 구조
 
 ```text

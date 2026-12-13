@@ -80,6 +80,7 @@
                 <option value="">전체</option>
                 <option value="TO_READ" <%= "TO_READ".equals(search.status()) ? "selected" : "" %>>읽기 전</option>
                 <option value="READING" <%= "READING".equals(search.status()) ? "selected" : "" %>>읽는 중</option>
+                <option value="PAUSED" <%= "PAUSED".equals(search.status()) ? "selected" : "" %>>중지</option>
                 <option value="COMPLETED" <%= "COMPLETED".equals(search.status()) ? "selected" : "" %>>완독</option>
             </select>
         </div>

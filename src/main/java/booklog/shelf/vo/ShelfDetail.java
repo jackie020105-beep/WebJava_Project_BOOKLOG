@@ -16,6 +16,9 @@ public record ShelfDetail(long shelfId, Book book, String summary, List<Round> r
                 && rounds.stream().allMatch(round -> "COMPLETED".equals(round.readStatus()));
     }
 
+    public record Segment(int number, LocalDate startedOn, LocalDate endedOn) {
+    }
+
     public record Round(long roundId, int roundNo, String readStatus,
                         LocalDate startedOn, LocalDate finishedOn) {
         public String statusLabel() {

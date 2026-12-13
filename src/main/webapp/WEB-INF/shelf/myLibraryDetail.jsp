@@ -36,7 +36,12 @@
         .round-edit { padding-top: 18px; border-top: 1px solid var(--border); }
         .round-edit .actions { flex-wrap: wrap; }
         .round-edit .notice { margin-bottom: 16px; }
-        .round-edit .hint { margin-top: 4px; }
+        .round-edit dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; }
+        .round-edit dt { font-weight: 600; }
+        .round-edit dd { margin: 0; }
+        .reading-segments { padding-inline-start: 24px; }
+        .reading-segments li + li { margin-top: 6px; }
+        .existing-review { white-space: pre-wrap; overflow-wrap: anywhere; }
         .shelf-delete { display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
         @media (max-width: 640px) { .detail-layout { grid-template-columns: minmax(0, 1fr); } }
     </style>
@@ -96,7 +101,7 @@
                     </div>
                     <button class="button button-secondary" type="submit">보기</button>
                 </form>
-                <jsp:include page="readingRoundEdit.jsp" />
+                <jsp:include page="readingRoundActions.jsp" />
             <% } %>
         </section>
     </div>

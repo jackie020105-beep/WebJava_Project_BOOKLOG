@@ -14,6 +14,7 @@ public record ShelfEntry(long shelfId, Book book, int roundNo, String readStatus
         return switch (readStatus) {
             case "TO_READ" -> "읽기 전";
             case "READING" -> "읽는 중";
+            case "PAUSED" -> "중지";
             case "COMPLETED" -> "완독";
             default -> "상태 확인 필요";
         };

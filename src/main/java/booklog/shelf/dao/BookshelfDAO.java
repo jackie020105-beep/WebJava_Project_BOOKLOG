@@ -93,12 +93,89 @@ public class BookshelfDAO {
                 do {
                     long roundId = rows.getLong("ROUND_ID");
                     if (!rows.wasNull()) {
-                        rounds.add(new ShelfDetail.Round(roundId, rows.getInt("ROUND_NO"),
-                                rows.getString("READ_STATUS"), readDate(rows, "STARTED_ON"),
-                                readDate(rows, "FINISHED_ON")));
+                        rounds.add(readRound(rows));
                     }
                 } while (rows.next());
                 return Optional.of(new ShelfDetail(shelfId, book, summary, List.copyOf(rounds)));
+            }
+        }
+    }
+
+    private ShelfDetail.Round readRound(ResultSet rows) throws SQLException {
+        return new ShelfDetail.Round(rows.getLong("ROUND_ID"), rows.getInt("ROUND_NO"),
+                rows.getString("READ_STATUS"), readDate(rows, "STARTED_ON"), readDate(rows, "FINISHED_ON"));
+    }
+
+    public Optional<ShelfDetail.Round> lockRound(Connection connection, long memberId, long shelfId,
+                                                  long roundId) throws SQLException {
+        String sql = """
+                SELECT R.ROUND_ID, R.ROUND_NO, R.READ_STATUS, R.STARTED_ON, R.FINISHED_ON
+                FROM T_READING_ROUND R
+                JOIN T_SHELF S ON S.SHELF_ID = R.SHELF_ID
+                WHERE S.MEMBER_ID = ? AND S.SHELF_ID = ? AND R.ROUND_ID = ?
+                FOR UPDATE OF R.READ_STATUS
+                """;
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, memberId);
+            statement.setLong(2, shelfId);
+            statement.setLong(3, roundId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(readRound(rows)) : Optional.empty();
+            }
+        }
+    }
+
+    public List<ShelfDetail.Segment> findSegments(Connection connection, long memberId, long shelfId,
+                                                   long roundId) throws SQLException {
+        String sql = """
+                SELECT G.SEGMENT_NO, G.STARTED_ON, G.ENDED_ON
+                FROM T_READING_SEGMENT G
+                JOIN T_READING_ROUND R ON R.ROUND_ID = G.ROUND_ID
+                JOIN T_SHELF S ON S.SHELF_ID = R.SHELF_ID
+                WHERE S.MEMBER_ID = ? AND S.SHELF_ID = ? AND R.ROUND_ID = ?
+                ORDER BY G.SEGMENT_NO
+                """;
+        List<ShelfDetail.Segment> segments = new ArrayList<>();
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, memberId);
+            statement.setLong(2, shelfId);
+            statement.setLong(3, roundId);
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    segments.add(new ShelfDetail.Segment(rows.getInt("SEGMENT_NO"),
+                            readDate(rows, "STARTED_ON"), readDate(rows, "ENDED_ON")));
+                }
+            }
+        }
+        return List.copyOf(segments);
+    }
+
+    public void openSegment(Connection connection, long roundId, int number, LocalDate date)
+            throws SQLException {
+        String sql = """
+                INSERT INTO T_READING_SEGMENT (ROUND_ID, SEGMENT_NO, STARTED_ON)
+                VALUES (?, ?, ?)
+                """;
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, roundId);
+            statement.setInt(2, number);
+            statement.setDate(3, java.sql.Date.valueOf(date));
+            statement.executeUpdate();
+        }
+    }
+
+    public void closeSegment(Connection connection, long roundId, int number, LocalDate date)
+            throws SQLException {
+        String sql = """
+                UPDATE T_READING_SEGMENT SET ENDED_ON = ?
+                WHERE ROUND_ID = ? AND SEGMENT_NO = ? AND ENDED_ON IS NULL
+                """;
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setDate(1, java.sql.Date.valueOf(date));
+            statement.setLong(2, roundId);
+            statement.setInt(3, number);
+            if (statement.executeUpdate() != 1) {
+                throw new SQLException("The current reading segment could not be closed.");
             }
         }
     }

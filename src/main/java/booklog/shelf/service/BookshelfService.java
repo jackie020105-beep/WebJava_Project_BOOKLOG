@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -25,7 +24,22 @@ import booklog.util.DbConnection;
 
 public class BookshelfService {
     private static final ZoneId BOOKLOG_ZONE = ZoneId.of("Asia/Seoul");
-    private static final Set<String> ROUND_STATES = Set.of("TO_READ", "READING", "COMPLETED");
+    private static final Set<String> ROUND_STATES = Set.of("TO_READ", "READING", "PAUSED", "COMPLETED");
+
+    public enum RoundAction {
+        START("TO_READ", "READING"),
+        RESUME("PAUSED", "READING"),
+        PAUSE("READING", "PAUSED"),
+        COMPLETE("READING", "COMPLETED");
+
+        private final String fromState;
+        private final String toState;
+
+        RoundAction(String fromState, String toState) {
+            this.fromState = fromState;
+            this.toState = toState;
+        }
+    }
 
     public enum RoundUpdateResult {
         UPDATED, NOT_FOUND, MEMBER_UNAVAILABLE
@@ -215,64 +229,58 @@ public class BookshelfService {
         });
     }
 
-    public LocalDate today() {
-        return LocalDate.now(BOOKLOG_ZONE);
+    public List<ShelfDetail.Segment> loadSegments(long memberId, long shelfId, long roundId)
+            throws SQLException {
+        try (var connection = DbConnection.open()) {
+            return dao.findSegments(connection, memberId, shelfId, roundId);
+        }
     }
 
-    public RoundUpdateResult updateRound(MemberSession member, long shelfId, long roundId,
-                                          String readStatus, String startedValue, String finishedValue)
-            throws SQLException {
-        if (readStatus == null || !ROUND_STATES.contains(readStatus)) {
-            throw new IllegalArgumentException("독서 상태를 선택해 주세요.");
-        }
-        LocalDate today = today();
-        LocalDate startedOn = readDate(startedValue, "읽기 시작일", today);
-        LocalDate finishedOn = "COMPLETED".equals(readStatus)
-                ? readDate(finishedValue, "완독일", today) : null;
-        if (startedOn != null && finishedOn != null && finishedOn.isBefore(startedOn)) {
-            throw new IllegalArgumentException("완독일은 읽기 시작일과 같거나 이후여야 합니다.");
-        }
-
+    public RoundUpdateResult applyRoundAction(MemberSession member, long shelfId, long roundId,
+                                               RoundAction action, int expectedSegment) throws SQLException {
         return inTransaction(connection -> {
             if (!dao.lockActiveMember(connection, member)) {
                 return RoundUpdateResult.MEMBER_UNAVAILABLE;
             }
-            boolean updated;
-            try {
-                updated = dao.updateRound(connection, member.memberId(), shelfId, roundId,
-                        readStatus, startedOn, finishedOn);
-            } catch (SQLException error) {
-                if (error.getErrorCode() == 1) {
-                    throw new IllegalArgumentException(
-                            "다른 미완독 회독이 있어 이 회독의 상태를 변경할 수 없습니다.", error);
-                }
-                throw error;
-            }
-            if (!updated) {
+            long memberId = member.memberId();
+            var result = dao.lockRound(connection, memberId, shelfId, roundId);
+            if (result.isEmpty()) {
                 return RoundUpdateResult.NOT_FOUND;
             }
-            dao.markShelfEdited(connection, member.memberId(), shelfId);
+
+            ShelfDetail.Round round = result.get();
+            List<ShelfDetail.Segment> segments = dao.findSegments(connection, memberId, shelfId, roundId);
+            ShelfDetail.Segment last = segments.isEmpty() ? null : segments.getLast();
+            int number = last == null ? 0 : last.number();
+            if (!action.fromState.equals(round.readStatus()) || number != expectedSegment) {
+                throw new IllegalArgumentException("독서 상태나 구간이 바뀌었어요. 현재 기록을 확인해 주세요.");
+            }
+
+            LocalDate today = LocalDate.now(BOOKLOG_ZONE);
+            LocalDate started = round.startedOn();
+            LocalDate lastDate = last == null ? started
+                    : (last.endedOn() == null ? last.startedOn() : last.endedOn());
+            if ((started != null && today.isBefore(started)) || (lastDate != null && today.isBefore(lastDate))) {
+                throw new IllegalArgumentException("현재 날짜가 기존 독서 기록보다 앞서 있어요. 서버 날짜를 확인해 주세요.");
+            }
+
+            if ("READING".equals(action.toState)) {
+                dao.openSegment(connection, roundId, number + 1, today);
+            } else {
+                if (last == null || last.endedOn() != null) {
+                    throw new IllegalArgumentException("진행 중인 독서 구간을 찾을 수 없어요.");
+                }
+                dao.closeSegment(connection, roundId, number, today);
+            }
+
+            LocalDate firstStart = started == null ? today : started;
+            LocalDate finished = action == RoundAction.COMPLETE ? today : null;
+            if (!dao.updateRound(connection, memberId, shelfId, roundId, action.toState, firstStart, finished)) {
+                throw new SQLException("The locked reading round could not be updated.");
+            }
+            dao.markShelfEdited(connection, memberId, shelfId);
             return RoundUpdateResult.UPDATED;
         });
-    }
-
-    private static LocalDate readDate(String value, String label, LocalDate today) {
-        if (value == null || value.isEmpty()) {
-            return null;
-        }
-        if (!value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
-            throw new IllegalArgumentException(label + "을 달력에서 선택해 주세요.");
-        }
-        LocalDate date;
-        try {
-            date = LocalDate.parse(value);
-        } catch (DateTimeParseException error) {
-            throw new IllegalArgumentException(label + "을 달력에서 다시 선택해 주세요.", error);
-        }
-        if (date.getYear() < 1 || date.isAfter(today)) {
-            throw new IllegalArgumentException(label + "은 오늘까지의 날짜만 선택할 수 있습니다.");
-        }
-        return date;
     }
 
     private <T> T inTransaction(Transaction<T> action) throws SQLException {
