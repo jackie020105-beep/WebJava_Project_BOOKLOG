@@ -42,13 +42,21 @@
             </div>
             <small>별점과 리뷰는 현재 닉네임으로 공개됩니다.</small>
         </fieldset>
+        <% if (saved.canWriteReview()) { %>
         <div class="field">
             <label for="review-body">공개 리뷰</label>
             <textarea class="control" id="review-body" name="body" maxlength="1000"><%= text(form.body()) %></textarea>
         </div>
+        <% } else { %>
+        <p class="hint">이 책을 한 번 완독하면 리뷰를 작성할 수 있어요.</p>
+        <% if (saved.body() != null) { %>
+        <p><strong>기존 공개 리뷰</strong></p>
+        <p class="existing-review"><%= text(saved.body()) %></p>
+        <% } %>
+        <% } %>
         <div class="actions">
             <a class="button button-secondary" href="${pageContext.request.contextPath}/myLibraryDetail.do?shelfId=<%= saved.shelfId() %><%= roundQuery %>#review-rating">되돌리기</a>
-            <button class="button" type="submit">리뷰·별점 저장</button>
+            <button class="button" type="submit"><%= saved.canWriteReview() ? "리뷰·별점 저장" : "별점 저장" %></button>
         </div>
     </form>
     <div class="actions">

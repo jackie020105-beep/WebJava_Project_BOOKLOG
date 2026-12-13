@@ -31,7 +31,7 @@ public final class ReadingContentDAO {
         }
     }
 
-    public record Review(long shelfId, String body, Integer score) {}
+    public record Review(long shelfId, String body, Integer score, boolean canWriteReview) {}
     public record PublicPost(long id, String kind, String author, String body, String created) {}
     public record PublicRating(String nickname, int score) {}
     public record PublicNote(PublicPost post, String bookTitle, String publicPath, long views, long likes, boolean liked) {}
@@ -174,7 +174,10 @@ public final class ReadingContentDAO {
 
     private Optional<Review> review(Connection connection, long memberId, long shelfId) throws SQLException {
         String sql = """
-                SELECT P.BODY, A.SCORE
+                SELECT P.BODY, A.SCORE, CASE WHEN EXISTS (
+                    SELECT 1 FROM T_READING_ROUND R
+                    WHERE R.SHELF_ID = S.SHELF_ID AND R.READ_STATUS = 'COMPLETED'
+                ) THEN 1 ELSE 0 END AS CAN_WRITE_REVIEW
                 FROM T_SHELF S
                 LEFT JOIN T_POST P ON P.SHELF_ID = S.SHELF_ID AND P.POST_KIND = 'REVIEW'
                 LEFT JOIN T_RATING A ON A.SHELF_ID = S.SHELF_ID
@@ -185,7 +188,7 @@ public final class ReadingContentDAO {
                 return Optional.empty();
             }
             return Optional.of(new Review(shelfId, rows.getString("BODY"),
-                    rows.getObject("SCORE", Integer.class)));
+                    rows.getObject("SCORE", Integer.class), rows.getInt("CAN_WRITE_REVIEW") == 1));
         }
     }
 
@@ -193,6 +196,9 @@ public final class ReadingContentDAO {
         write(member, connection -> {
             Review before = review(connection, member.memberId(), shelfId).orElseThrow(NotFound::new);
             if (body != null && !body.equals(before.body())) {
+                if (!before.canWriteReview()) {
+                    throw new IllegalArgumentException("이 책을 한 번 완독하면 리뷰를 작성할 수 있어요.");
+                }
                 int updated = change(connection, """
                         UPDATE T_POST SET BODY = ?, UPDATED_AT = SYSTIMESTAMP
                         WHERE SHELF_ID = ? AND POST_KIND = 'REVIEW'

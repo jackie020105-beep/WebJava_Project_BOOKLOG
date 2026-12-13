@@ -12,6 +12,7 @@ import booklog.reading.ReadingContentController;
 import booklog.shelf.service.BookshelfService;
 import booklog.shelf.service.BookshelfService.AddResult;
 import booklog.shelf.service.BookshelfService.DeleteResult;
+import booklog.shelf.service.BookshelfService.RoundAction;
 import booklog.shelf.service.BookshelfService.RoundUpdateResult;
 import booklog.shelf.service.BookshelfService.Search;
 import booklog.shelf.vo.ShelfDetail;
@@ -81,11 +82,7 @@ public class BookshelfController implements Controller {
         }
     }
 
-    public String editRound(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        return detail(request, response);
-    }
-
-    public String updateRound(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    public String actOnRound(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             Optional<MemberSession> signedIn = requireMember(request, response);
             if (signedIn.isEmpty()) {
@@ -104,9 +101,18 @@ public class BookshelfController implements Controller {
             long shelfId = target.shelfId();
             long roundId = target.roundId();
             try {
-                RoundUpdateResult result = service.updateRound(member, shelfId, roundId,
-                        request.getParameter("readStatus"), request.getParameter("startedOn"),
-                        request.getParameter("finishedOn"));
+                RoundAction action;
+                int expectedSegment;
+                try {
+                    action = RoundAction.valueOf(java.util.Objects.toString(request.getParameter("action"), ""));
+                    expectedSegment = Integer.parseInt(request.getParameter("segment"));
+                    if (expectedSegment < 0) {
+                        throw new IllegalArgumentException();
+                    }
+                } catch (IllegalArgumentException error) {
+                    throw new IllegalArgumentException("독서 동작과 구간을 다시 선택해 주세요.");
+                }
+                RoundUpdateResult result = service.applyRoundAction(member, shelfId, roundId, action, expectedSegment);
                 switch (result) {
                     case UPDATED -> {
                         request.getSession().setAttribute(ROUND_SAVED, target);
@@ -155,17 +161,14 @@ public class BookshelfController implements Controller {
         MemberAuthentication.exposeCsrf(request);
         if (selected != null) {
             reading.exposeNotes(request, memberId, shelfId, selected.roundId());
-            boolean anotherIncomplete = detail.rounds().stream().anyMatch(candidate ->
-                    candidate.roundId() != selected.roundId() && !"COMPLETED".equals(candidate.readStatus()));
-            request.setAttribute("anotherIncomplete", anotherIncomplete);
-            request.setAttribute("roundDateLimit", service.today());
+            request.setAttribute("readingSegments", service.loadSegments(memberId, shelfId, selected.roundId()));
 
             HttpSession session = request.getSession(false);
             synchronized (session) {
                 if (request.getAttribute("roundEditError") == null
                         && new RoundTarget(shelfId, selected.roundId()).equals(session.getAttribute(ROUND_SAVED))) {
                     session.removeAttribute(ROUND_SAVED);
-                    request.setAttribute("roundSaveNotice", "회독 정보를 저장했습니다.");
+                    request.setAttribute("roundSaveNotice", "독서 기록을 저장했어요.");
                 }
             }
         }
