@@ -205,13 +205,13 @@ public class MemberDAOImpl implements MemberDAO {
              var retain = connection.prepareStatement("""
                      UPDATE T_MOD_ACTION
                      SET WITHDRAWN_AT = SYSTIMESTAMP,
-                         RETAIN_UNTIL = SYSTIMESTAMP + INTERVAL '90' DAY
+                         RETAIN_UNTIL = SYSTIMESTAMP + INTERVAL '89' DAY
                      WHERE SUBJECT_NO = ? AND WITHDRAWN_AT IS NULL
                      """);
              var retainReportParty = connection.prepareStatement("""
                      UPDATE T_REPORT_PARTY
                      SET WITHDRAWN_AT = SYSTIMESTAMP,
-                         RETAIN_UNTIL = SYSTIMESTAMP + INTERVAL '90' DAY,
+                         RETAIN_UNTIL = SYSTIMESTAMP + INTERVAL '89' DAY,
                          REPORT_REASON = NULL
                      WHERE MEMBER_NO = ? AND WITHDRAWN_AT IS NULL
                      """);

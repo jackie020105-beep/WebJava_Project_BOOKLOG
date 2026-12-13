@@ -36,10 +36,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>공개 도서 상세 | BOOKLOG</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/member.css">
+    <script defer src="${pageContext.request.contextPath}/assets/js/shelf-cover.js"></script>
     <style>
         .approved-book { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
         .approved-cover { width: 140px; aspect-ratio: 2 / 3; object-fit: contain; }
-        .approved-cover-placeholder { display: grid; place-items: center; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; }
+        .approved-cover-placeholder { color: var(--muted); }
         .approved-meta { flex: 1 1 240px; }
         .approved-summary { white-space: pre-wrap; }
     </style>
@@ -53,11 +54,12 @@
     <p class="notice" role="status"><%= escapeHtml(notice) %></p>
     <% } %>
     <article class="approved-book">
-        <% if (!cover.isEmpty()) { %>
-        <img class="approved-cover" src="<%= escapeHtml(cover) %>" alt="도서 표지" referrerpolicy="no-referrer">
-        <% } else { %>
-        <span class="approved-cover approved-cover-placeholder">표지 없음</span>
-        <% } %>
+        <div class="shelf-cover approved-cover">
+            <% if (!cover.isEmpty()) { %>
+            <img data-shelf-cover src="<%= escapeHtml(cover) %>" alt="" loading="lazy" referrerpolicy="no-referrer">
+            <% } %>
+            <span class="approved-cover-placeholder">표지 없음</span>
+        </div>
         <div class="approved-meta">
             <h2><%= escapeHtml(book.title()) %></h2>
             <p><%= escapeHtml(book.author()) %><%= book.publisher() == null ? "" : " · " + escapeHtml(book.publisher()) %></p>

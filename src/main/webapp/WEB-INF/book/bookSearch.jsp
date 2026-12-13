@@ -22,6 +22,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>도서 찾기 | BOOKLOG</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/member.css">
+    <script defer src="${pageContext.request.contextPath}/assets/js/shelf-cover.js"></script>
     <style>
         .book-search-form, .search-pages { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
         .book-search-form .field { flex: 1 1 200px; margin: 0; }
@@ -43,6 +44,7 @@
         <nav class="site-nav" aria-label="주 메뉴">
             <a href="${pageContext.request.contextPath}/myLibrary.do">내 서재</a>
             <a href="${pageContext.request.contextPath}/bookSearch.do" aria-current="page">도서 찾기</a>
+            <a href="${pageContext.request.contextPath}/publicReadingNotes.do">공개 독후감</a>
             <a href="${pageContext.request.contextPath}/quotes.do">글귀</a>
             <a href="${pageContext.request.contextPath}/savedQuotes.do">저장한 글귀</a>
             <a href="${pageContext.request.contextPath}/myProfile.do">내 정보</a>
@@ -85,11 +87,12 @@
         <ul class="search-results">
             <% for (SearchBook book : result.items()) { %>
             <li class="search-book">
-                <% if (book.coverUrl().isEmpty()) { %>
-                <span class="search-book-cover search-book-placeholder">표지 없음</span>
-                <% } else { %>
-                <img class="search-book-cover" src="<%= escapeHtml(book.coverUrl()) %>" alt="" loading="lazy">
-                <% } %>
+                <div class="shelf-cover search-book-cover">
+                    <% if (!book.coverUrl().isEmpty()) { %>
+                    <img data-shelf-cover src="<%= escapeHtml(book.coverUrl()) %>" alt="" loading="lazy" referrerpolicy="no-referrer">
+                    <% } %>
+                    <span class="search-book-placeholder">표지 없음</span>
+                </div>
                 <div>
                     <h3><%= escapeHtml(book.title()) %></h3>
                     <p><%= escapeHtml(book.author()) %><%= book.publisher().isBlank() ? "" : " · " + escapeHtml(book.publisher()) %></p>

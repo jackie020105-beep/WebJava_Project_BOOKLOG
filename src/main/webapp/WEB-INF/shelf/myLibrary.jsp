@@ -101,7 +101,9 @@
         <h2 id="my-books">내가 등록한 도서</h2>
         <% if (entries.isEmpty()) { %>
             <p><%= shelfEmpty ? "등록된 도서가 없습니다." : "검색 결과가 없습니다." %></p>
-            <% if (!shelfEmpty) { %>
+            <% if (shelfEmpty) { %>
+                <a class="button" href="${pageContext.request.contextPath}/bookSearch.do">첫 도서 추가</a>
+            <% } else { %>
                 <a class="button button-secondary" href="${pageContext.request.contextPath}/myLibrary.do">조건 초기화</a>
             <% } %>
         <% } else { %>
