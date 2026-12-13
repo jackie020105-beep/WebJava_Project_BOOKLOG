@@ -107,16 +107,7 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 
 7단계 적용 후 `BOOKLOG` 계정으로 [08-reports-featured-quotes.sql](db/oracle/08-reports-featured-quotes.sql)을 실행합니다. `T_REPORT`, `T_REPORT_PARTY`, `T_ADMIN_HISTORY_ACCESS`, `T_FEATURE`를 설치하고 신고와 기존 조치 이력을 연결합니다.
 
-신고·조치 이력 열람 권한은 지정된 관리자에게 개별 부여합니다. 아래 `관리자_아이디`를 권한을 받을 계정으로 바꿔 실행합니다.
-
-```sql
-INSERT INTO T_ADMIN_HISTORY_ACCESS (ADMIN_ID)
-SELECT M.MEMBER_ID
-FROM T_MEMBER M
-WHERE M.LOGIN_ID = '관리자_아이디' AND M.ROLE_CODE = 'ADMIN'
-  AND NOT EXISTS (SELECT 1 FROM T_ADMIN_HISTORY_ACCESS A WHERE A.ADMIN_ID = M.MEMBER_ID);
-COMMIT;
-```
+**선택 사항** · 이력 열람 권한을 부여할 관리자가 있으면 8단계 적용 후 [grant-admin-history-access.sql](db/oracle/grant-admin-history-access.sql)의 `관리자_아이디`를 해당 계정의 로그인 아이디로 바꾸고, `BOOKLOG` 계정으로 실행합니다.
 
 탈퇴한 당사자의 신고·조치 이력은 당사자별로 최대 90일간 보관합니다. 관리자 신고 목록에서는 신고된 글의 삭제·비공개 상태를 확인할 수 있고, 권한이 있는 관리자만 별도 이력 화면을 열 수 있습니다.
 
