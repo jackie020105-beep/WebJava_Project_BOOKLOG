@@ -50,12 +50,12 @@ YES24 응답 파싱에 쓰는 Gson은 `src/main/webapp/WEB-INF/lib/`에 포함�
 
 1. 회원가입에서 아이디 중복 확인을 하고, 가입한 일반 회원으로 로그인해 내 서재와 내 정보를 엽니다.
 2. 내 서재에 담을 공통 도서가 없다면 [서재 테스트용 도서](#3-서재-테스트용-도서-넣기-선택)를 먼저 추가합니다. 도서를 담은 뒤 상세 화면에서 1회독을 확인합니다.
-3. 상세 화면에서 독서 상태와 날짜를 저장합니다. 최근 회독을 완독으로 저장한 뒤 새 회독을 시작해 이전 기록이 유지되는지 확인합니다.
+3. 도서 상세에서 **읽기 시작 → 중지 → 다시 읽기 시작 → 완독**을 누릅니다. 같은 회독에 독서 구간이 두 개 남고 날짜가 자동 기록되는지 확인합니다. 완독 후에는 **새 회독 시작**으로 다음 회독을 만들 수 있습니다.
 4. 로그인 유지를 선택하고 브라우저를 다시 열었을 때 인증이 복원되는지 확인합니다. 로그아웃 후 내 서재에 접근하면 다시 로그인해야 합니다.
-5. 탈퇴는 별도 테스트 계정에 도서를 담은 뒤 확인합니다. 해당 계정의 서재·회독은 삭제되고 공통 도서는 유지됩니다.
+5. 별도 테스트 계정으로 도서를 담고 독서 구간을 기록한 뒤 탈퇴합니다. 해당 계정의 서재·회독·독서 구간은 삭제되고 공통 도서는 유지됩니다.
 6. 도서 찾기에서 YES24 검색 결과와 공개 상세를 연 뒤 서재에 담습니다. 같은 책을 다시 담아도 서재 항목과 회독이 늘지 않는지 확인합니다.
 7. 없는 책 등록 요청에 JPG 또는 PNG 표지 한 장을 첨부하고, 내 도서 등록 요청에 대기 상태와 첨부 링크가 표시되는지 확인합니다. 표지 첨부는 선택이며 최대 5MB입니다.
-8. 내 서재의 도서 상세에서 날짜별 독후감을 작성합니다. 회독을 완독으로 저장한 뒤 최종 독후감 화면에서 해당 회독의 날짜별 글을 확인합니다. 같은 도서 상세에서 리뷰와 별점을 저장하고 공개 도서에 반영되는지 확인합니다.
+8. 내 서재의 도서 상세에서 날짜별 독후감을 작성합니다. **완독**을 누른 뒤 최종 독후감 화면에서 해당 회독의 날짜별 글을 확인합니다. 첫 완독 후 공개 리뷰를 작성·수정할 수 있습니다. 별점은 완독 전에도 저장할 수 있습니다.
 9. 내 서재 상세에서 글귀를 작성한 뒤 공개 도서 상세와 글귀 목록에서 확인합니다. 다른 일반 회원으로 좋아요와 저장을 각각 눌러 상태가 독립적으로 유지되는지 확인합니다. 순위는 한국시간 기준 10분마다 갱신됩니다.
 10. 관리자 계정으로 회원 목록과 도서 등록 요청을 엽니다. 별도 일반 회원 계정의 정지·해제를 확인한 뒤, 테스트용 등록 요청을 승인하거나 반려해 회원 화면에 결과가 표시되는지 확인합니다. 승인하면 요청자 서재에 책과 1회독이 생성됩니다.
 11. 일반 회원으로 다른 회원의 공개 리뷰·독후감·글귀를 신고합니다. 관리자로 접수 내역과 처리 결과, 경고·숨김·복구를 확인합니다. 별도 권한을 부여한 관리자는 신고·조치 이력도 확인할 수 있습니다.
@@ -193,4 +193,4 @@ SQL Developer에서 각 파일을 열고 해당 접속을 선택한 뒤 **F5(스
 | 7.7 | [구현] 관리자 회원·도서 관리 | 회원 검색·상세·정지·해제·탈퇴, 등록 요청 승인·반려, 공통 도서 정보·표지 수정 | [관리자 소스](src/main/java/booklog/admin) · [관리자 화면](src/main/webapp/WEB-INF/admin) · [Oracle SQL](db/oracle/07-admin-members-books.sql) · [PR #20 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/20/files) | `feature/admin-members-books` | 완료 · `main` 병합 | [#19](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/19) |
 | 7.8 | [구현] 신고 처리 및 추천 글귀 관리 | 공개 리뷰·독후감·글귀 신고, 관리자 처리와 조치 이력, 날짜별 추천 글귀 선정·해제 | [관리자 소스](src/main/java/booklog/admin) · [관리자 화면](src/main/webapp/WEB-INF/admin) · [Oracle SQL](db/oracle/08-reports-featured-quotes.sql) · [PR #22 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/22/files) | `feature/reports-featured-quotes` | 완료 · `main` 병합 | [#21](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/21) |
 | 7.9 | [구현] 공개 독후감 목록 및 월별 독후감 선정 | 공개 독후감 전체 목록·정렬, 관리자 월별 선정·발표, 회원의 선정작·선정 이유 조회 | [독후감 소스](src/main/java/booklog/reading) · [월별 선정 소스](src/main/java/booklog/admin/MonthlyReadingDAO.java) · [Oracle SQL](db/oracle/09-monthly-reading-selection.sql) · [PR #24 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/24/files) | `feature/monthly-reading-selection` | 완료 · `main` 병합 | [#23](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/23) |
-| 7.3 후속 | [개선] 회독별 독서 시작·중지·완독 및 독서 구간 기록 | 상태별 버튼, 날짜 자동 기록, 회독별 독서 구간 저장, 첫 완독 후 리뷰 작성 | [요구사항·기능명세서](docs/00_SRS/%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%26%EA%B8%B0%EB%8A%A5%EB%AA%85%EC%84%B8%EC%84%9C_v.6.xlsx) · [화면설계서](docs/02_StoryBoard/%ED%99%94%EB%A9%B4%EC%84%A4%EA%B3%84%EC%84%9C.md) · [테이블 정의서](docs/03_ERD/%ED%85%8C%EC%9D%B4%EB%B8%94%EC%A0%95%EC%9D%98%EC%84%9C.md) | - | 설계 문서 반영 · 구현 예정 | [#25](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/25) |
+| 7.3 후속 | [개선] 회독별 독서 시작·중지·완독 및 독서 구간 기록 | 상태별 버튼, 날짜 자동 기록, 회독별 독서 구간 저장, 첫 완독 후 리뷰 작성 | [요구사항·기능명세서](docs/00_SRS/%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%26%EA%B8%B0%EB%8A%A5%EB%AA%85%EC%84%B8%EC%84%9C_v.6.xlsx) · [화면설계서](docs/02_StoryBoard/%ED%99%94%EB%A9%B4%EC%84%A4%EA%B3%84%EC%84%9C.md) · [테이블 정의서](docs/03_ERD/%ED%85%8C%EC%9D%B4%EB%B8%94%EC%A0%95%EC%9D%98%EC%84%9C.md) · [Oracle 갱신 SQL](db/oracle/10-reading-segments.sql) · [PR #26 전체 변경 파일](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/pull/26/files) | `feature/reading-segments` | 완료 · `main` 병합 | [#25](https://github.com/jackie020105-beep/WebJava_Project_BOOKLOG/issues/25) |
